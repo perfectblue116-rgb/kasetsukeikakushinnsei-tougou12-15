@@ -4826,7 +4826,7 @@ setInterval(function(){var b=document.getElementById('snapBadge');if(b&&!documen
   if(typeof SYM==='undefined'||!document.querySelector('#defs defs'))return false;
   const d=document.querySelector('#defs defs');
   for(const k in ARW){const a=ARW[k];SYM[k]={w:a.w,h:H,L:+(a.w/U).toFixed(3),W:+(H/U).toFixed(2)};
-   if(!document.getElementById('s_'+k)){const g=document.createElementNS(NS,'g');g.id='s_'+k;
+   {const old=document.getElementById('s_'+k);if(old)old.remove();const g=document.createElementNS(NS,'g');g.id='s_'+k;
     const t=document.createElementNS(NS,'svg');t.innerHTML=body(a);while(t.firstChild)g.appendChild(t.firstChild);d.appendChild(g)}}
   return true}
  window.addRoadArrow=function(k){const a=ARW[k];if(!a||!install())return;
@@ -4836,7 +4836,7 @@ setInterval(function(){var b=document.getElementById('snapBadge');if(b&&!documen
  // メニュー
  const m=document.createElement('div');m.id='amenu';m.className='mn';m.setAttribute('role','menu');m.hidden=true;m.style.width='min(92vw,380px)';
  const th=k=>{const a=ARW[k],vw=a.w+16;return `<svg viewBox="-8 -8 ${vw} ${H+16}" style="height:84px;width:auto;display:block;margin:0 auto"><g fill="#6b7280" stroke="#334155" stroke-width="3" stroke-linejoin="round">${a.P.map(p=>`<polygon points="${pts(p)}"/>`).join('')}</g><g fill="#fff">${a.P.map(p=>`<polygon points="${pts(p)}"/>`).join('')}</g></svg>`};
- m.innerHTML='<div class="mh">道路矢印を選ぶ(クリックで図面の中央に貼り付け)</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px">'+
+ m.innerHTML='<div class="mh">道路矢印を選ぶ(元画像トレース版・クリックで図面の中央に貼り付け)</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px">'+
   Object.keys(ARW).map(k=>`<button type="button" class="mi" data-ra="${k}" role="menuitem" style="flex-direction:column;justify-content:flex-start;gap:4px;padding:8px 4px;background:#e8eef5;border:1px solid var(--bd)">${th(k)}<small style="text-align:center;font-size:10.5px;line-height:1.25">${ARW[k].n.replace('矢印','')}</small></button>`).join('')+'</div><div class="mh" style="font-weight:400">貼り付け後はドラッグで移動、回転・拡大縮小が可能。大きさ・向きは自由に調整できます。</div>';
  document.body.appendChild(m);
  m.addEventListener('click',e=>{const b=e.target.closest('[data-ra]');if(b){addRoadArrow(b.dataset.ra);m.hidden=true;const t=document.querySelector('[data-menu="amenu"]');if(t){t.classList.remove('mopen');t.setAttribute('aria-expanded','false')}}});
