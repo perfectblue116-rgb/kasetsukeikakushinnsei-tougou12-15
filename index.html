@@ -2608,7 +2608,7 @@ aside,aside *,#pbox,#pbox *,#ddm,#ddm *,#conePitchPop,#conePitchPop *,.mn,.mn *,
 </style>
 
 <div id="guide" role="dialog" aria-modal="true" aria-label="使い方"><div class="gbox">
- <div class="gh"><b>使い方</b><button class="gx" type="button" data-gclose title="閉じる">✕</button></div>
+ <div class="gh"><b>使い方</b><small style="color:#94a3b8;font-weight:400;margin-left:8px">v4</small><button class="gx" type="button" data-gclose title="閉じる">✕</button></div>
  <div class="gtabs" role="tablist">
   <button type="button" data-gt="basic" class="on">★ 基本設定</button>
   <button type="button" data-gt="view">図面の表示</button>
@@ -2952,6 +2952,7 @@ aside,aside *,#pbox,#pbox *,#ddm,#ddm *,#conePitchPop,#conePitchPop *,.mn,.mn *,
  const open=()=>{G.classList.add('on');document.documentElement.classList.add('gopen');try{document.getElementById('gNo').checked=localStorage.getItem(KEY)==='1'}catch(e){}};
  const close=()=>{G.classList.remove('on');document.documentElement.classList.remove('gopen');try{document.getElementById('gNo').checked?localStorage.setItem(KEY,'1'):localStorage.removeItem(KEY)}catch(e){}};
  G.addEventListener('click',e=>{if(e.target===G||e.target.closest('[data-gclose]'))close()});
+ document.addEventListener('pointerup',e=>{if(G.classList.contains('on')&&e.target&&e.target.closest&&e.target.closest('#guide [data-gclose]'))close()},true);
  document.addEventListener('keydown',e=>{if(e.key=='Escape'&&G.classList.contains('on'))close()});
 
  // タブ切替
@@ -4797,7 +4798,8 @@ html body #qbar #qr1 .qg.r{margin-left:auto}
  html body #rdm,html body #phm,html body #crm,html body #modal,html body #bpm,html body #guide{padding-top:max(0px,env(titlebar-area-height,0px))}
 }
 /* 使い方ダイアログ表示中は、上部バーのウィンドウ移動領域がダイアログの×を覆って押せなくなるのを防ぐ */
-html.gopen body #qbar #qr1{-webkit-app-region:no-drag;app-region:no-drag}
+html.gopen body #qbar,html.gopen body #qbar *{-webkit-app-region:no-drag!important;app-region:no-drag!important}
+html body #guide,html body #guide *{-webkit-app-region:no-drag!important;app-region:no-drag!important}
 </style>
 <script>
 /* 全画面画面の開閉などで画面全体がずれたまま戻らない問題の対策 */
