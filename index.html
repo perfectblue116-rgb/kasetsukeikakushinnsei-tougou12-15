@@ -511,15 +511,15 @@ case'tl':return R(0,0,1,1,c,1)+Ln(.1,.1,.9,.9,'#0004')+Ln(.9,.1,.1,.9,'#0004')+R
 case'ct':{let r='';for(let k=1;k<9;k++)r+=Ln(k/9,.08,k/9,.92);return R(0,0,1,1,c,1)+R(.04,.08,.92,.84,'#0003',0,'none')+r}
 }return R(0,0,1,1,c)}
 // ---- 描画
-function draw(sel=true){let h='',hc='',hb='',hf='',ht='',htr='',hn='',hfe='',hw='';const m=S.mpp;
+function draw(sel=true){let h='',hc='',hb='',hf='',ht='',htr='',hn='',hfe='',hw='',hwa='';const m=S.mpp;
 for(const it of S.items){const on=sel&&it.id==S.sel;
 if(it.k=='n'){hn+=annSvg(it,on);if(on)ht+=annHdl(it);continue}
 if(it.k=='i'){if(it.front)hf+=imgSvg(it,on);else hb+=imgSvg(it,on);if(on)ht+=imgHdl(it);continue}
 if(it.k=='s'){h+=`<g class="it" data-id="${it.id}" transform="translate(${it.x} ${it.y})">${scafSvg(it)}${on?`<path d="M${it.pts.map(p=>p.x+' '+p.y).join('L')}Z" fill="none" stroke="#f59e0b" stroke-width="2.5" opacity=".7"/>`:''}</g>`;continue}
-if(it.k=='f'){hfe+=fenceSvg(it,on);if(on)ht+=fenceHdl(it);continue}if(it.k=='g'){hw+=window.gSvg(it,on);if(on)ht+=window.gHdl(it);continue}if(it.k=='w'){hw+=window.wSvg(it,on);if(on)ht+=window.wHdl(it);continue}if(it.t=='cone'){hc+=coneSvg(it,on);continue}if(it.tr&&it.tr.pts.length){htr+=trkSvg(it);if(on)ht+=trkHdl(it)}const w=it.l/m,hh=it.w/m;let o='';
+if(it.k=='f'){hfe+=fenceSvg(it,on);if(on)ht+=fenceHdl(it);continue}if(it.k=='g'){hw+=window.gSvg(it,on);if(on)ht+=window.gHdl(it);continue}if(it.k=='w'){if(it.m&&it.m!='none')hwa+=window.wSvg(it,on);else hw+=window.wSvg(it,on);if(on)ht+=window.wHdl(it);continue}if(it.t=='cone'){hc+=coneSvg(it,on);continue}if(it.tr&&it.tr.pts.length){htr+=trkSvg(it);if(on)ht+=trkHdl(it)}const w=it.l/m,hh=it.w/m;let o='';
 if(it.o){const ow=it.o[0]/m,oh=it.o[1]/m;o=`<rect x="${-ow/2}" y="${-oh/2}" width="${ow}" height="${oh}" fill="none" stroke="${it.c}" stroke-dasharray="4 2" stroke-width="1"/>`}
 if(on)ht+=objHdl(it,w,hh);h+=`<g class="it" data-id="${it.id}" transform="translate(${it.x} ${it.y}) rotate(${it.a})">${SYM[it.t]?`<rect x="${-w/2}" y="${-hh/2}" width="${w}" height="${hh}" fill="transparent"/>`:''}${o}${SYM[it.t]?symSvg(it,w,hh,on):'<g transform="scale(-1 1)">'+((it.lc||(it.lw&&it.lw!=1))?lineOv(shape(it,w,hh,on),it.lc,it.lw,on):shape(it,w,hh,on))+'</g>'}${objLab(it,on,hh)}${radSvg(it,on)}${on?rotH(it,hh):''}</g>`}
-h=hb+htr+h+hf+hfe+coneLines()+hc+conePrev(sel)+fencePrev(sel)+hw+hn+(window.wPrev?window.wPrev(sel):'');if((S.mode=='scaf'||S.mode=='cal'||S.mode=='meas')&&S.snapP)h+=`<g pointer-events="none"><circle cx="${S.snapP.x}" cy="${S.snapP.y}" r="6" fill="rgba(22,163,74,.18)" stroke="#16a34a" stroke-width="1.4"/><path d="M${S.snapP.x-9} ${S.snapP.y}H${S.snapP.x+9}M${S.snapP.x} ${S.snapP.y-9}V${S.snapP.y+9}" stroke="#16a34a" stroke-width="1"/></g>`;
+h=hb+hwa+htr+h+hf+hfe+coneLines()+hc+conePrev(sel)+fencePrev(sel)+hw+hn+(window.wPrev?window.wPrev(sel):'');if((S.mode=='scaf'||S.mode=='cal'||S.mode=='meas')&&S.snapP)h+=`<g pointer-events="none"><circle cx="${S.snapP.x}" cy="${S.snapP.y}" r="6" fill="rgba(22,163,74,.18)" stroke="#16a34a" stroke-width="1.4"/><path d="M${S.snapP.x-9} ${S.snapP.y}H${S.snapP.x+9}M${S.snapP.x} ${S.snapP.y-9}V${S.snapP.y+9}" stroke="#16a34a" stroke-width="1"/></g>`;
 if(S.mode=='scaf'&&S.pts.length)h+=`<polyline points="${S.pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="#f59e0b" stroke-width="1.5"/>`+S.pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="2.5" fill="#f59e0b"/>`).join('')+(S.pts.length>=3?`<circle cx="${S.pts[0].x}" cy="${S.pts[0].y}" r="9" fill="none" stroke="#f59e0b" stroke-dasharray="2 2"/>`:'');
 if(S.mode=='cal'){const z=S.zoom||1,cr=7/z,cl=12/z,cw=1.3/z;h+=((S.calB=S.cal.length==2?S.cal[1]:(S.cal.length==1&&S.calHv?S.calHv:null))?`<line x1="${S.cal[0].x}" y1="${S.cal[0].y}" x2="${S.calB.x}" y2="${S.calB.y}" stroke="#e11d48" stroke-width="${cw}" stroke-dasharray="${5/z} ${3/z}" pointer-events="none"/>`:'')+S.cal.map(p=>`<g pointer-events="none"><circle cx="${p.x}" cy="${p.y}" r="${cr}" fill="none" stroke="#fff" stroke-width="${cw*2.6}"/><circle cx="${p.x}" cy="${p.y}" r="${cr}" fill="none" stroke="#e11d48" stroke-width="${cw}"/><path d="M${p.x-cl} ${p.y}H${p.x-cr*.35}M${p.x+cr*.35} ${p.y}H${p.x+cl}M${p.x} ${p.y-cl}V${p.y-cr*.35}M${p.x} ${p.y+cr*.35}V${p.y+cl}" stroke="#e11d48" stroke-width="${cw}"/></g>`).join('')}
 h+=ht+measSvg();sv.innerHTML=h;sumup()}
@@ -4806,6 +4806,53 @@ window.addEventListener('scroll',f,{passive:true});document.addEventListener('cl
 (function(){document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-g]')){try{if(typeof pdfSnapGet=='function'&&S.curPage&&!S.jww)pdfSnapGet()}catch(_){}}},true);
 document.addEventListener('keydown',function(){var b=document.getElementById('snapBadge');if(b&&!(window.G&&0)){}},true);
 setInterval(function(){var b=document.getElementById('snapBadge');if(b&&!document.querySelector('[data-g].on'))b.style.display='none'},700);})();
+</script>
+<script id="roadArrows">
+// ===== 道路矢印(路面標示)を図面に貼り付け =====
+(function(){
+ const H=300,U=60;   // 高さ300単位=実寸5m(1m=60単位)。向きは上向きが既定(回転ハンドルで変更)
+ const up=(cx,hw=17,by=135)=>[[cx,0],[cx+hw,by],[cx-hw,by]];
+ const rect=(x0,x1,y0,y1)=>[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+ const lh=(tx,ty,bx,hh=58)=>[[tx,ty],[bx,ty-hh],[bx,ty+hh]];     // 左向きの矢じり
+ const rh=(tx,ty,bx,hh=58)=>[[tx,ty],[bx,ty-hh],[bx,ty+hh]];     // 右向きの矢じり
+ const ARW={
+  ra1:{n:'直進矢印',w:44,P:[up(22,21),rect(13,31,120,H)]},
+  ra2:{n:'直進+左折矢印',w:104,P:[up(74,21),rect(65,83,120,H),lh(0,232,46,54),rect(38,56,200,H)]},
+  ra3:{n:'直進+右折矢印',w:104,P:[up(30,21),rect(21,39,120,H),rh(104,232,58,54),rect(48,66,200,H)]},
+  ra4:{n:'左折矢印',w:64,P:[lh(0,98,48,60),rect(39,57,60,H)]},
+  ra5:{n:'右折矢印',w:64,P:[rh(64,98,16,60),rect(7,25,60,H)]},
+  ra6:{n:'直進+左折+右折矢印',w:140,P:[up(70,21),rect(61,79,120,H),lh(0,232,46,54),rect(32,50,200,H),rh(140,232,94,54),rect(90,108,200,H)]},
+  ra7:{n:'左折+右折矢印',w:140,P:[lh(0,98,50,60),rect(50,66,60,120),rect(44,62,100,H),rect(78,96,100,H),rh(140,98,90,60),rect(74,90,60,120)]}
+ };
+ const NS='http://www.w3.org/2000/svg',pts=p=>p.map(q=>q.join(',')).join(' ');
+ const body=a=>`<g fill="#000" stroke="#000" stroke-width="2.6" stroke-linejoin="miter" vector-effect="non-scaling-stroke">${a.P.map(p=>`<polygon points="${pts(p)}" vector-effect="non-scaling-stroke"/>`).join('')}</g><g fill="#fff" stroke="none">${a.P.map(p=>`<polygon points="${pts(p)}"/>`).join('')}</g>`;
+ function install(){
+  if(typeof SYM==='undefined'||!document.querySelector('#defs defs'))return false;
+  const d=document.querySelector('#defs defs');
+  for(const k in ARW){const a=ARW[k];SYM[k]={w:a.w,h:H,L:+(a.w/U).toFixed(3),W:+(H/U).toFixed(2)};
+   if(!document.getElementById('s_'+k)){const g=document.createElementNS(NS,'g');g.id='s_'+k;
+    const t=document.createElementNS(NS,'svg');t.innerHTML=body(a);while(t.firstChild)g.appendChild(t.firstChild);d.appendChild(g)}}
+  return true}
+ window.addRoadArrow=function(k){const a=ARW[k];if(!a||!install())return;
+  const r=wrap.getBoundingClientRect(),s=stage.getBoundingClientRect(),x=(r.left+r.width/2-s.left)/S.zoom,y=(r.top+r.height/2-s.top)/S.zoom,sy=SYM[k];
+  const it={id:S.uid++,k:'o',t:k,name:a.n,w:sy.W,l:sy.L,rad:0,pv:null,c:'#fff',o:null,x:Math.max(0,Math.min(S.W,x)),y:Math.max(0,Math.min(S.H,y)),a:0,lfs:.01};
+  S.items.push(it);S.sel=it.id;draw();props()};
+ // メニュー
+ const m=document.createElement('div');m.id='amenu';m.className='mn';m.setAttribute('role','menu');m.hidden=true;m.style.width='min(92vw,380px)';
+ const th=k=>{const a=ARW[k],vw=a.w+16;return `<svg viewBox="-8 -8 ${vw} ${H+16}" style="height:84px;width:auto;display:block;margin:0 auto"><g fill="#6b7280" stroke="#334155" stroke-width="3" stroke-linejoin="round">${a.P.map(p=>`<polygon points="${pts(p)}"/>`).join('')}</g><g fill="#fff">${a.P.map(p=>`<polygon points="${pts(p)}"/>`).join('')}</g></svg>`};
+ m.innerHTML='<div class="mh">道路矢印を選ぶ(クリックで図面の中央に貼り付け)</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px">'+
+  Object.keys(ARW).map(k=>`<button type="button" class="mi" data-ra="${k}" role="menuitem" style="flex-direction:column;justify-content:flex-start;gap:4px;padding:8px 4px;background:#e8eef5;border:1px solid var(--bd)">${th(k)}<small style="text-align:center;font-size:10.5px;line-height:1.25">${ARW[k].n.replace('矢印','')}</small></button>`).join('')+'</div><div class="mh" style="font-weight:400">貼り付け後はドラッグで移動、回転・拡大縮小が可能。大きさ・向きは自由に調整できます。</div>';
+ document.body.appendChild(m);
+ m.addEventListener('click',e=>{const b=e.target.closest('[data-ra]');if(b){addRoadArrow(b.dataset.ra);m.hidden=true;const t=document.querySelector('[data-menu="amenu"]');if(t){t.classList.remove('mopen');t.setAttribute('aria-expanded','false')}}});
+ // ツールバーのボタン
+ const f=document.querySelector('#qbar [data-q="fence"]');
+ if(f){const b=document.createElement('button');b.type='button';b.className='qb';b.dataset.menu='amenu';b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');b.title='道路矢印(直進・左折・右折など7種)を図面に貼り付け';
+  b.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 14.5 9H11.8V17.5H8.2V9H5.5z"/></svg><span class="lb">道路矢印</span><svg class="cv" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>';
+  f.insertAdjacentElement('afterend',b)}
+ install();
+ // 保存データの読込後でも描画できるよう、定義を先に用意して再描画
+ try{draw()}catch(_){}
+})();
 </script>
 </body>
 </html>
