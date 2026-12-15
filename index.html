@@ -4732,13 +4732,11 @@ html body #qbar #rdOpenQ,html body #qbar #phOpenQ,html body #qbar #bpdfQ{padding
  html body #qbar .qb[data-dd="pal"] svg.cv{display:none}
  html body #qbar #qsite.qb{max-width:96px}
 }
-/* ===== インストール版(PWA)でウィンドウ操作ボタンが重なる問題の対策 ===== */
-@media (display-mode: window-controls-overlay){
- html body #app{padding-top:env(titlebar-area-height,34px)}
- html body::before{content:"仮設計画図作成ツール";position:fixed;left:0;top:0;width:100%;height:env(titlebar-area-height,34px);z-index:5;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;font-size:12px;font-weight:700;color:var(--mu);background:var(--pn);border-bottom:1px solid var(--bd);-webkit-app-region:drag;app-region:drag}
-}
-@media (display-mode: window-controls-overlay) and (max-width:760px){html body::before{content:""}}
-@media print{html body::before{display:none!important}}
+/* ===== インストール版(PWA)のウィンドウ操作ボタン(右上)を避ける =====
+   env(titlebar-area-*) はオーバーレイ有効時だけ値を持つ。無効時は余白0なので通常表示に影響しない */
+html body #qbar #qr1{padding-left:max(8px,env(titlebar-area-x,0px));padding-right:max(8px,calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw)));min-height:env(titlebar-area-height,0px);-webkit-app-region:drag;app-region:drag}
+html body #qbar #qr1 button,html body #qbar #qr1 input,html body #qbar #qr1 select{-webkit-app-region:no-drag;app-region:no-drag}
+html body #qbar #qr1 .qg.r{margin-left:auto}
 </style>
 </body>
 </html>
