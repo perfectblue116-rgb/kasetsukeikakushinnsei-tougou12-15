@@ -4737,6 +4737,11 @@ html body #qbar #rdOpenQ,html body #qbar #phOpenQ,html body #qbar #bpdfQ{padding
 html body #qbar #qr1{padding-left:max(8px,env(titlebar-area-x,0px));padding-right:max(8px,calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw)));min-height:env(titlebar-area-height,0px);-webkit-app-region:drag;app-region:drag}
 html body #qbar #qr1 button,html body #qbar #qr1 input,html body #qbar #qr1 select{-webkit-app-region:no-drag;app-region:no-drag}
 html body #qbar #qr1 .qg.r{margin-left:auto}
+/* ブラウザが env() を返さない(全画面ホバー表示等の)アプリ版でも、右上の帯の下にボタンが隠れないよう固定で空ける */
+@media (display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui),(display-mode: window-controls-overlay),(display-mode: tabbed){
+ html body #qbar #qr1{padding-right:max(8px,min(548px,63vw),calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw)));min-height:32px}
+ html body #qbar #qr1 .qg.r{margin-left:0}
+}
 </style>
 </body>
 </html>
