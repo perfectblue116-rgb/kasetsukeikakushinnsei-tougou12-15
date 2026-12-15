@@ -3114,10 +3114,14 @@ function erase(Z){if(Z.length<4)return;let n=0;const res=[];
   r.out.filter(c=>c.reduce((s,p,i)=>i?s+Math.hypot(p.x-c[i-1].x,p.y-c[i-1].y):0,0)>2).forEach((c,i)=>{const o=i?JSON.parse(JSON.stringify(it)):it;if(i){o.id=S.uid++;o.txt='';o.tOn=false}o.x=0;o.y=0;o.tp=null;o.pts=c;res.push(o)})}
  S.items=res;if(!S.items.some(i=>i.id==S.sel))S.sel=null;draw();props();toast(n?'線を切りました('+n+'本)':'囲んだ範囲に線がありません');setTimeout(ui,1400)}
 // ---- 線の交点への吸着(多角形・四角形の頂点)。Altキー押下中は吸着しない
-function snapG(p,e,ex){const r0=snapG0(p,e,ex);if(G.sn||G.alt||(e&&e.altKey))return r0;
- try{const q=scafSnap(p);if(q&&q!==p&&(q.x!==p.x||q.y!==p.y)){G.sn={x:q.x,y:q.y,t:'x'};return{x:q.x,y:q.y}}}catch(_){}   // 取込図面(JWW/PDF)の線の交点・端点・角に吸着
- try{const q=rasterSnap(p,(e&&e.pointerType=='touch')?22:16);if(q){G.sn={x:q.x,y:q.y,t:'x'};return{x:q.x,y:q.y}}}catch(_){}   // 画像の図面は画素から線を検出
- return r0}
+function snapG(p,e,ex){const r0=snapG0(p,e,ex);if(G.sn||G.alt||(e&&e.altKey)){snapBadge(G.sn?'図形':'Alt:吸着オフ');return r0}
+ let st='';
+ try{const q=scafSnap(p);if(q&&(q.x!==p.x||q.y!==p.y)){G.sn={x:q.x,y:q.y,t:'x'};snapBadge('図面の線');return{x:q.x,y:q.y}}
+  if(S.jww)st='JWW線データあり(近くに交点なし)';else if(S.curPage){const c=S.pdfSnap;st=!c||c.page!==S.curPage||!c.ready?'PDF線データ解析中…':(c.prims.length?'PDF線データ'+c.prims.length+'本(近くに交点なし)':'PDFに線データなし→画像から検出')}}catch(_){}
+ try{const q=rasterSnap(p,(e&&e.pointerType=='touch')?22:16);if(q){G.sn={x:q.x,y:q.y,t:'x'};snapBadge('画像から検出');return{x:q.x,y:q.y}}}catch(_){}
+ snapBadge(st||'画像から検出(近くに交点なし)');return r0}
+function snapBadge(t){let b=document.getElementById('snapBadge');if(!b){b=document.createElement('div');b.id='snapBadge';b.style.cssText='position:fixed;left:10px;bottom:10px;z-index:8;background:#0b2540cc;color:#fff;font:11px/1.4 sans-serif;padding:3px 9px;border-radius:999px;pointer-events:none';document.body.appendChild(b)}
+ b.textContent='吸着: '+t;b.style.display=(G.tool=='poly'||G.tool=='rect')?'block':'none'}
 function snapG0(p,e,ex){G.sn=null;if(G.alt||(e&&e.altKey))return p;
  const tol=((e&&e.pointerType=='touch')?18:12)/z(),segs=[];
  const near=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy;let t=L?((p.x-a.x)*dx+(p.y-a.y)*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-a.x-dx*t,p.y-a.y-dy*t)<=tol};
@@ -4797,6 +4801,11 @@ html body #qbar #qr1 .qg.r{margin-left:auto}
 /* 全画面画面の開閉などで画面全体がずれたまま戻らない問題の対策 */
 (function(){var f=function(){if(window.scrollX||window.scrollY)window.scrollTo(0,0);var e=document.scrollingElement;if(e&&(e.scrollLeft||e.scrollTop)){e.scrollLeft=0;e.scrollTop=0}};
 window.addEventListener('scroll',f,{passive:true});document.addEventListener('click',function(){setTimeout(f,0)},true);})();
+</script>
+<script>
+(function(){document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-g]')){try{if(typeof pdfSnapGet=='function'&&S.curPage&&!S.jww)pdfSnapGet()}catch(_){}}},true);
+document.addEventListener('keydown',function(){var b=document.getElementById('snapBadge');if(b&&!(window.G&&0)){}},true);
+setInterval(function(){var b=document.getElementById('snapBadge');if(b&&!document.querySelector('[data-g].on'))b.style.display='none'},700);})();
 </script>
 </body>
 </html>
