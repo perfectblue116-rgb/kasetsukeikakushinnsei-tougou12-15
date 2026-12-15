@@ -200,7 +200,7 @@ window.__svgImg=function(x0){
   load(x).then(function(im){if(i>=3)window.__svgImgNote='貼付画像や一部図形を除いて出力しました';res(im)},function(){go(i+1)})})(0)})};
 </script>
 <div id="app">
-<div id="qbar"><div class="qr" id="qr1"><button type="button" class="qb file" data-menu="fmenu" aria-haspopup="menu" aria-expanded="false" title="ファイル:図面を開く・保存・印刷(図面を開く Ctrl+O)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 6V15a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1H10L8.5 5H3.5a1 1 0 0 0-1 1z"/></svg><span class="lb">ファイル</span><svg class="cv" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button><button type="button" class="qb ic" data-tg="side" data-keep title="左パネル(詳細設定)の表示/非表示"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M8 3.5v13"/></svg></button><button type="button" id="qsite" class="qb" data-dd="site" title="現場の切替・新規登録・保存">現場</button><span class="qsep"></span><button type="button" class="qb ic" id="qUndo" title="元に戻す(Ctrl+Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4 3.5 7.5 7 11M3.5 7.5H12a4.5 4.5 0 0 1 0 9H8"/></svg></button><button type="button" class="qb ic" id="qRedo" title="やり直し(Ctrl+Y / Ctrl+Shift+Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4l3.5 3.5L13 11M16.5 7.5H8a4.5 4.5 0 0 0 0 9h4"/></svg></button><span class="qsep"></span><button type="button" class="qb mini" data-q="rot" title="選択物を90°回転(R)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-2-4.5M16 3v3.5h-3.5"/></svg><span class="lb">90°</span></button><button type="button" class="qb mini" data-q="dup" title="選択物を複製"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M13 7V4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v7A1.5 1.5 0 0 0 4.5 13H7"/></svg><span class="lb">複製</span></button><button type="button" class="qb dg mini" data-q="del" title="選択物を削除(Delete)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M5.5 6l.8 10h7.4l.8-10M8.5 9v4.5M11.5 9v4.5"/></svg><span class="lb">削除</span></button><span class="qsep"></span><button type="button" class="qb ic" data-q="zo" title="縮小"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10"/></svg></button><button type="button" class="qb zr" data-q="z1" title="等倍(100%)">100%</button><button type="button" class="qb ic" data-q="zi" title="拡大"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M10 5v10"/></svg></button><button type="button" class="qb mini" data-q="fit" title="用紙全体を表示"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg><span class="lb">全体</span></button><span class="qseg" id="qjww" title="JWW図面の表示色"><button type="button" class="qb" id="qColor" title="JWWをカラーで表示"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="4.5" fill="#e11d1d" stroke="none"/><circle cx="12.5" cy="8" r="4.5" fill="#1d4ed8" stroke="none" opacity=".75"/><circle cx="10.2" cy="12.5" r="4.5" fill="#16a34a" stroke="none" opacity=".75"/></svg><span class="lb">カラー</span></button><button type="button" class="qb" id="qMono" title="JWWを白黒で表示(印刷向け)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 0 0 13z" fill="currentColor"/></svg><span class="lb">白黒</span></button><button type="button" class="qb" id="qCrop" title="JWWの表示範囲を選択(ドラッグで囲む)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2v12h12M2 6h12v12"/></svg><span class="lb">範囲</span></button></span><span id="qcs" class="qcs" title="すべてのカラーコーンを一括で拡大縮小"><span class="qcl">コーン大きさ</span><button type="button" id="qcDn" class="qb ic"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10"/></svg></button><input id="qcsz" type="number" value="100" step="10" min="10" max="1000"><span class="qcl">%</span><button type="button" id="qcUp" class="qb ic"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M10 5v10"/></svg></button></span><button type="button" class="qb mini" id="pwaInst" hidden title="このツールをPCのアプリとしてインストール(デスクトップ/スタートメニューから起動)"><span class="lb">⬇ アプリ化</span></button><span class="qsp"></span><button type="button" class="qb mini" data-f="print" title="印刷 / PDF保存"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 7V3h9v4M5.5 14H3.5V8h13v6h-2M5.5 11.5h9V17h-9z"/></svg><span class="lb">印刷/PDF</span></button><button type="button" class="qb ic" data-tg="bar" title="ツールバーを隠す(図面を広く)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 12l4-4 4 4"/></svg></button></div><div class="qr" id="qr2"><button type="button" class="qb stepcal" data-q="cal" title="最初に実施:図面の寸法2点を指定して縮尺を校正"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="2.8"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3"/></svg><span class="lb">校正</span></button><button type="button" class="qb" data-q="sel" title="選択モード(Esc)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l10 5.5-4.4 1.4L9 14.5z"/></svg><span class="lb">選択</span></button><button type="button" class="qb" data-q="meas" title="2点間の距離を測定"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.2 13.8 13.8 3.2l3 3L6.2 16.8z M6.5 10.5l1.6 1.6M9 8l1.6 1.6M11.5 5.5l1.6 1.6"/></svg><span class="lb">測定</span></button><span class="qsep big"></span><button type="button" class="qb" data-dd="pal" title="車両・重機などの仮設物を一覧から追加"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6.5 3.5v8L10 17.5 3.5 14V6zM3.5 6 10 9.5 16.5 6M10 9.5v8"/></svg><span class="lb">仮設物</span><svg class="cv" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button><button type="button" class="qb" data-q="scaf" title="外部足場を自動レイアウト"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM3 10h14M10 3v14"/></svg><span class="lb">足場</span></button><button type="button" class="qb" data-q="cone" title="カラーコーンを線上に自動配置"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5 14.5 15h-9z M3.5 17h13"/></svg><span class="lb">コーン</span></button><button type="button" class="qb" data-q="fence" title="仮囲い(オレンジネット/単管メッシュ/プラゲート/アドフラット)を描く"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 7h15M2.5 13h15M5 4v13M10 4v13M15 4v13"/></svg><span class="lb">仮囲い</span></button><span class="qsep"></span><button type="button" class="qb" data-w="ped" title="歩行者専用通路(緑の矢印線。なぞって描く)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="11" cy="4" r="1.6"/><path d="M11 6.5 9 10l2.5 2.5-1 4M9 10 6 11.5M11 8l3 2.5M11.5 12.5 14.5 16"/></svg><span class="lb">歩行者専用通路</span></button><button type="button" class="qb" data-w="veh" title="工事車輛通路(矢印線。なぞって描く)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5.5" cy="14.5" r="1.7"/><circle cx="14.5" cy="14.5" r="1.7"/><path d="M3.8 14.5H2v-9h10v9H7.2M12 8.5h3.5L18 11.5v3h-1.8"/></svg><span class="lb">工事車輛通路</span></button><span class="qsep"></span><button type="button" class="qb" data-w="ctr" title="センターライン(黄色の破線。なぞって描く。色は上の帯で白などに変更可)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h3.5M8.3 10h3.5M14.5 10H18"/></svg><span class="lb">センターライン</span></button><button type="button" class="qb mini" data-g="poly" title="多角形(クリックで頂点→始点クリック/ダブルクリック/Enterで確定。選択後は辺の中点●で折れ点追加、頂点を選んで×で削除、既定はピンク塗り)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l7 5.2-2.7 8.8H5.7L3 8.2z"/></svg><span class="lb">多角形</span></button><button type="button" class="qb mini" data-g="rect" title="四角形(ドラッグ)"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="5" width="13" height="10"/></svg><span class="lb">四角形</span></button><button type="button" class="qb mini" data-g="sig" title="信号機(クリックで配置。横向き)"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="6.5" width="16" height="7" rx="3.5"/><circle cx="6" cy="10" r="1.2"/><circle cx="10" cy="10" r="1.2"/><circle cx="14" cy="10" r="1.2"/></svg><span class="lb">信号</span></button><button type="button" class="qb mini" data-g="dim" title="寸法線(ドラッグで引く。数値は直接入力)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M3 6.5v7M17 6.5v7"/></svg><span class="lb">寸法線</span></button><span class="qsep"></span><button type="button" class="qb mini" data-q="a-text" title="文字を入れる"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5V3.5h12V5M10 3.5V16M7 16h6"/></svg><span class="lb">文字</span></button><button type="button" class="qb mini" data-q="a-arrow" title="矢印を描く"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 16.5L16 4M9 4h7v7"/></svg><span class="lb">矢印</span></button><button type="button" class="qb mini" data-q="a-call" title="引出線の上に文字を入れる"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 16.5L8 9h8.5M10 5.5h5"/></svg><span class="lb">引出線</span></button><button type="button" class="qb mini" data-q="a-cloud" title="雲形で囲む"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 15.5a3.3 3.3 0 0 1-.4-6.5 4.4 4.4 0 0 1 8.3-1.2 3.4 3.4 0 0 1 .3 7.7z"/></svg><span class="lb">雲形</span></button><button type="button" class="qb mini" data-q="a-circle" title="丸(楕円)で囲む"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="10" rx="7.5" ry="6"/></svg><span class="lb">丸</span></button><span class="qsep"></span><span class="qgrp-doc"><button type="button" class="qb" id="rdOpenQ" title="位置図(付近見取図)/道路使用図(規制図)の下図を地図から作る"><span class="lb">🗺 申請書類添付資料作成</span></button><button type="button" class="qb" id="phOpenQ" title="現況写真(写真添付資料)を作成"><span class="lb">📷 現況状況(写真)</span></button></span><span class="qsp"></span><button type="button" class="qb" data-menu="xmenu" aria-haspopup="menu" aria-expanded="false" title="画像・足場設定・揚程図・集計など"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="10" r="1.3"/><circle cx="10" cy="10" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/></svg><span class="lb">その他</span><svg class="cv" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button></div></div>
+<div id="qbar"><div class="qr" id="qr1"><div class="qg"><span class="qgl">メニュー</span><button type="button" class="qb file" data-menu="fmenu" aria-haspopup="menu" aria-expanded="false" title="ファイル:図面を開く・保存・印刷(図面を開く Ctrl+O)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 6V15a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1H10L8.5 5H3.5a1 1 0 0 0-1 1z"/></svg><span class="lb">ファイル</span><svg class="cv" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button><button type="button" class="qb ic" data-tg="side" data-keep title="左パネル(詳細設定)の表示/非表示"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M8 3.5v13"/></svg></button><button type="button" id="qsite" class="qb" data-dd="site" title="現場の切替・新規登録・保存">現場</button></div><div class="qg"><span class="qgl">操作</span><button type="button" class="qb ic" id="qUndo" title="元に戻す(Ctrl+Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4 3.5 7.5 7 11M3.5 7.5H12a4.5 4.5 0 0 1 0 9H8"/></svg></button><button type="button" class="qb ic" id="qRedo" title="やり直し(Ctrl+Y / Ctrl+Shift+Z)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4l3.5 3.5L13 11M16.5 7.5H8a4.5 4.5 0 0 0 0 9h4"/></svg></button></div><div class="qg"><span class="qgl">選択物</span><button type="button" class="qb mini" data-q="rot" title="選択物を90°回転(R)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10a6 6 0 1 1-2-4.5M16 3v3.5h-3.5"/></svg><span class="lb">90°</span></button><button type="button" class="qb mini" data-q="dup" title="選択物を複製"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M13 7V4.5A1.5 1.5 0 0 0 11.5 3h-7A1.5 1.5 0 0 0 3 4.5v7A1.5 1.5 0 0 0 4.5 13H7"/></svg><span class="lb">複製</span></button><button type="button" class="qb dg mini" data-q="del" title="選択物を削除(Delete)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M8 6V4h4v2M5.5 6l.8 10h7.4l.8-10M8.5 9v4.5M11.5 9v4.5"/></svg><span class="lb">削除</span></button></div><div class="qg"><span class="qgl">表示</span><button type="button" class="qb ic" data-q="zo" title="縮小"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10"/></svg></button><button type="button" class="qb zr" data-q="z1" title="等倍(100%)">100%</button><button type="button" class="qb ic" data-q="zi" title="拡大"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M10 5v10"/></svg></button><button type="button" class="qb mini" data-q="fit" title="用紙全体を表示"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg><span class="lb">全体</span></button><span class="qseg" id="qjww" title="JWW図面の表示色"><button type="button" class="qb" id="qColor" title="JWWをカラーで表示"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="4.5" fill="#e11d1d" stroke="none"/><circle cx="12.5" cy="8" r="4.5" fill="#1d4ed8" stroke="none" opacity=".75"/><circle cx="10.2" cy="12.5" r="4.5" fill="#16a34a" stroke="none" opacity=".75"/></svg><span class="lb">カラー</span></button><button type="button" class="qb" id="qMono" title="JWWを白黒で表示(印刷向け)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 0 0 13z" fill="currentColor"/></svg><span class="lb">白黒</span></button><button type="button" class="qb" id="qCrop" title="JWWの表示範囲を選択(ドラッグで囲む)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2v12h12M2 6h12v12"/></svg><span class="lb">範囲</span></button></span><span id="qcs" class="qcs" title="すべてのカラーコーンを一括で拡大縮小"><span class="qcl">コーン大きさ</span><button type="button" id="qcDn" class="qb ic"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10"/></svg></button><input id="qcsz" type="number" value="100" step="10" min="10" max="1000"><span class="qcl">%</span><button type="button" id="qcUp" class="qb ic"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M10 5v10"/></svg></button></span></div><div class="qg r"><span class="qgl">申請書類</span><span class="qgrp-doc"><button type="button" class="qb" id="rdOpenQ" title="位置図(付近見取図)/道路使用図(規制図)の下図を地図から作る"><span class="lb">🗺 <span class="tx">位置図・規制図</span></span></button><button type="button" class="qb" id="phOpenQ" title="現況写真(写真添付資料)を作成"><span class="lb">📷 <span class="tx">現況写真</span></span></button><button type="button" class="qb mini" data-f="print" title="印刷 / PDF保存"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 7V3h9v4M5.5 14H3.5V8h13v6h-2M5.5 11.5h9V17h-9z"/></svg><span class="lb">印刷/PDF</span></button></div><div class="qg e"><span class="qgl"></span><button type="button" class="qb mini" id="pwaInst" hidden title="このツールをPCのアプリとしてインストール(デスクトップ/スタートメニューから起動)"><span class="lb">⬇ アプリ化</span></button><button type="button" class="qb" data-menu="xmenu" aria-haspopup="menu" aria-expanded="false" title="画像・足場設定・揚程図・集計など"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4.5" cy="10" r="1.3"/><circle cx="10" cy="10" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/></svg><span class="lb">その他</span><svg class="cv" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button><button type="button" class="qb ic" data-tg="bar" title="ツールバーを隠す(図面を広く)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 12l4-4 4 4"/></svg></button></div></div><div class="qr" id="qr2"><div class="qg"><span class="qgl">基準</span><button type="button" class="qb stepcal" data-q="cal" title="最初に実施:図面の寸法2点を指定して縮尺を校正"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="2.8"/><path d="M10 1.5v3M10 15.5v3M1.5 10h3M15.5 10h3"/></svg><span class="lb">校正</span></button><button type="button" class="qb" data-q="sel" title="選択モード(Esc)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l10 5.5-4.4 1.4L9 14.5z"/></svg><span class="lb">選択</span></button><button type="button" class="qb" data-q="meas" title="2点間の距離を測定"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.2 13.8 13.8 3.2l3 3L6.2 16.8z M6.5 10.5l1.6 1.6M9 8l1.6 1.6M11.5 5.5l1.6 1.6"/></svg><span class="lb">測定</span></button></div><div class="qg"><span class="qgl">配置</span><button type="button" class="qb" data-dd="pal" title="車両・重機などの仮設物を一覧から追加"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l6.5 3.5v8L10 17.5 3.5 14V6zM3.5 6 10 9.5 16.5 6M10 9.5v8"/></svg><span class="lb">仮設物</span><svg class="cv" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 8l4 4 4-4"/></svg></button><button type="button" class="qb" data-q="scaf" title="外部足場を自動レイアウト"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3zM3 10h14M10 3v14"/></svg><span class="lb">足場</span></button><button type="button" class="qb" data-q="cone" title="カラーコーンを線上に自動配置"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5 14.5 15h-9z M3.5 17h13"/></svg><span class="lb">コーン</span></button><button type="button" class="qb" data-q="fence" title="仮囲い(オレンジネット/単管メッシュ/プラゲート/アドフラット)を描く"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 7h15M2.5 13h15M5 4v13M10 4v13M15 4v13"/></svg><span class="lb">仮囲い</span></button></div><div class="qg"><span class="qgl">通路・線</span><button type="button" class="qb" data-w="ped" title="歩行者専用通路(緑の矢印線。なぞって描く)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="11" cy="4" r="1.6"/><path d="M11 6.5 9 10l2.5 2.5-1 4M9 10 6 11.5M11 8l3 2.5M11.5 12.5 14.5 16"/></svg><span class="lb">歩行者通路</span></button><button type="button" class="qb" data-w="veh" title="工事車輛通路(矢印線。なぞって描く)"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5.5" cy="14.5" r="1.7"/><circle cx="14.5" cy="14.5" r="1.7"/><path d="M3.8 14.5H2v-9h10v9H7.2M12 8.5h3.5L18 11.5v3h-1.8"/></svg><span class="lb">車輛通路</span></button><button type="button" class="qb" data-w="ctr" title="センターライン(黄色の破線。なぞって描く。色は上の帯で白などに変更可)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h3.5M8.3 10h3.5M14.5 10H18"/></svg><span class="lb">センターライン</span></button></div><div class="qg"><span class="qgl">図形</span><button type="button" class="qb mini" data-g="poly" title="多角形(クリックで頂点→始点クリック/ダブルクリック/Enterで確定。選択後は辺の中点●で折れ点追加、頂点を選んで×で削除、既定はピンク塗り)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l7 5.2-2.7 8.8H5.7L3 8.2z"/></svg><span class="lb">多角形</span></button><button type="button" class="qb mini" data-g="rect" title="四角形(ドラッグ)"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3.5" y="5" width="13" height="10"/></svg><span class="lb">四角形</span></button><button type="button" class="qb mini" data-g="sig" title="信号機(クリックで配置。横向き)"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="6.5" width="16" height="7" rx="3.5"/><circle cx="6" cy="10" r="1.2"/><circle cx="10" cy="10" r="1.2"/><circle cx="14" cy="10" r="1.2"/></svg><span class="lb">信号</span></button><button type="button" class="qb mini" data-g="dim" title="寸法線(ドラッグで引く。数値は直接入力)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M3 6.5v7M17 6.5v7"/></svg><span class="lb">寸法線</span></button></div><div class="qg"><span class="qgl">注記</span><button type="button" class="qb mini" data-q="a-text" title="文字を入れる"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5V3.5h12V5M10 3.5V16M7 16h6"/></svg><span class="lb">文字</span></button><button type="button" class="qb mini" data-q="a-arrow" title="矢印を描く"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 16.5L16 4M9 4h7v7"/></svg><span class="lb">矢印</span></button><button type="button" class="qb mini" data-q="a-call" title="引出線の上に文字を入れる"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 16.5L8 9h8.5M10 5.5h5"/></svg><span class="lb">引出線</span></button><button type="button" class="qb mini" data-q="a-cloud" title="雲形で囲む"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 15.5a3.3 3.3 0 0 1-.4-6.5 4.4 4.4 0 0 1 8.3-1.2 3.4 3.4 0 0 1 .3 7.7z"/></svg><span class="lb">雲形</span></button><button type="button" class="qb mini" data-q="a-circle" title="丸(楕円)で囲む"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="10" rx="7.5" ry="6"/></svg><span class="lb">丸</span></button></div></div></div>
 <aside>
 <h1><span>仮設計画図作成ツール</span><button class="ib" data-tg="side" title="このパネルを隠す">«</button></h1>
 <div id="siteBox"><div class="row"><b>現場</b><select id="siteSel" style="flex:1;min-width:0"></select></div><div class="row"><button id="siteNew" title="新しい現場を登録">＋新規</button><button id="siteSave" title="今の内容を保存">💾保存</button><button id="siteRen">名前変更</button><button id="siteDup">複製</button><button id="siteDel">削除</button></div><div class="row"><button id="siteExp" title="現場データをファイルに書き出し">書出</button><button id="siteImp" title="書き出したファイルを読込">読込</button><input type="file" id="siteImpF" accept=".json,application/json" hidden><span id="siteSt" class="small" style="margin-left:auto"></span></div></div>
@@ -2976,9 +2976,9 @@ const G={tool:null,cur:null,pm:null,clip:null,po:0,mp:null},z=()=>S.zoom||1,N=v=
 const GD={fill:true,fc:'#f472b6',fo:.45,bd:true,sc:'#db2777',lw:2};
 const sel=()=>{const i=S.items.find(i=>i.id==S.sel);return i&&i.k=='g'?i:null};
 const toast=t=>{let h=document.getElementById('ghint');if(!h){h=document.createElement('div');h.id='ghint';h.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + env(safe-area-inset-top,0px));z-index:8;background:#000b;color:#fff;padding:5px 12px;border-radius:999px;font-size:12px;pointer-events:none';document.body.appendChild(h)}h.textContent=t||'';h.style.display=t?'':'none'};
-const HT={rect:'ドラッグで四角形を描く',poly:'クリックで頂点を追加。始点クリック/ダブルクリック/Enterで確定(Backspaceで1点戻る)',sig:'クリックで信号を配置',era:'消したい線の交差部分を、手書きのように丸で囲む'};
+const HT={rect:'ドラッグで四角形を描く',poly:'クリックで頂点を追加(線の交点に吸着/Altで解除)。始点クリック/ダブルクリック/Enterで確定(Backspaceで1点戻る)',sig:'クリックで信号を配置',era:'消したい線の交差部分を、手書きのように丸で囲む'};
 function ui(){document.querySelectorAll('#qbar [data-g]').forEach(b=>b.classList.toggle('on',b.dataset.g==G.tool));toast(G.tool?HT[G.tool]:G.pm?(G.pm=='add'?'線上をクリックでポイント追加':'ポイントをクリックで削除'):'')}
-function stop(){G.tool=null;G.cur=null;G.pm=null;pv();ui()}
+function stop(){G.tool=null;G.cur=null;G.pm=null;G.sn=null;pv();ui()}
 function start(t){const same=G.tool==t;stop();if(same)return;S.mode='sel';mode();S.sel=null;draw();props();G.tool=t;sv.classList.add('cross');ui()}
 // ---- 描画
 const sigSvg=(it,on)=>{const s=it.w/846;return`<g class="it" data-id="${it.id}" transform="translate(${it.x} ${it.y}) rotate(${it.a||0}) scale(${N(s)}) translate(-480 -484)"><rect x="57" y="327" width="846" height="314" rx="157" fill="#ccc"/><circle cx="220" cy="484" r="115" fill="#00d000"/><circle cx="482" cy="484" r="115" fill="#ffe500"/><circle cx="743" cy="484" r="115" fill="#f00"/>${on?`<rect x="40" y="310" width="880" height="348" rx="170" fill="none" stroke="#f59e0b" stroke-width="${N(2/s/z())}" stroke-dasharray="${N(6/s/z())}"/>`:''}</g>`};
@@ -3037,7 +3037,7 @@ window.gDrag=function(it,d,p){const lx=p.x-it.x,ly=p.y-it.y;
   if(hx){const fx=hx>0?b.x0:b.x1;ax=fx;const nw=Math.max(MIN,hx>0?lx-fx:fx-lx);sx=w>0?nw/w:1}
   if(hy){const fy=hy>0?b.y0:b.y1;ay=fy;const nh=Math.max(MIN,hy>0?ly-fy:fy-ly);sy=h>0?nh/h:1}
   const f=q=>({x:ax+(q.x-ax)*sx,y:ay+(q.y-ay)*sy});it.pts=o.pts.map(f);if(o.tp)it.tp=f(o.tp);return}
- const i=+d.h.slice(2);if(it.pts[i])it.pts[i]={x:lx,y:ly}};
+ const i=+d.h.slice(2);if(it.pts[i]){const sp=it.ty=='poly'?snapG({x:p.x,y:p.y},null,it.id):p;it.pts[i]={x:sp.x-it.x,y:sp.y-it.y}}};
 // ---- プロパティ
 window.gProps=function(it,P){const q=s=>P.querySelector(s),dupb='<div class="row"><button id="g_dup">複製</button><button id="g_del">削除</button></div>';
  if(it.ty=='sig'){P.innerHTML=`<b>信号</b><div class="row">大きさ(幅)<input id="g_w" type="number" min="8" step="2" value="${Math.round(it.w)}"><button id="g_r">⟳90°</button></div>`+dupb;q('#g_w').onchange=e=>{it.w=Math.max(8,+e.target.value||it.w);draw()};q('#g_r').onclick=()=>{it.a=((it.a||0)+90)%360;draw()}}
@@ -3055,12 +3055,12 @@ window.gProps=function(it,P){const q=s=>P.querySelector(s),dupb='<div class="row
 // ---- 作図
 const mkPoly=(pts,name)=>({id:S.uid++,k:'g',ty:'poly',name:name||'多角形',x:0,y:0,pts:pts.map(p=>({x:p.x,y:p.y})),txt:'',tfs:13,t25:1,tc:'#111111',tbo:true,tp:null,...GD});
 function add(it){S.items.push(it);S.sel=it.id;stop();draw();props()}
-function pv(){const o=document.getElementById('gpv');if(o)o.remove();const c=G.cur;if(!c)return;const k=z(),w=1.6/k;let h='';
- if(c.t=='poly'){const P=c.pts.concat(G.mp?[G.mp]:[]);h=`<path d="M${P.map(p=>p.x+' '+p.y).join('L')}${P.length>2?'Z':''}" fill="${GD.fc}" fill-opacity="${GD.fo*.6}" stroke="${GD.sc}" stroke-width="${w}" stroke-dasharray="${5*w} ${3*w}"/>`+c.pts.map((p,i)=>`<circle cx="${p.x}" cy="${p.y}" r="${(i?3:5)/k}" fill="#fff" stroke="#f59e0b" stroke-width="${w}"/>`).join('')}
+function pv(){const o=document.getElementById('gpv');if(o)o.remove();const c=G.cur,k=z(),w=1.6/k;let h='';const snm=(G.sn&&(G.tool=='poly'||G.tool=='rect'))?snapMark(G.sn,k):'';if(!c&&!snm)return;
+ if(!c){}else if(c.t=='poly'){const P=c.pts.concat(G.mp?[G.mp]:[]);h=`<path d="M${P.map(p=>p.x+' '+p.y).join('L')}${P.length>2?'Z':''}" fill="${GD.fc}" fill-opacity="${GD.fo*.6}" stroke="${GD.sc}" stroke-width="${w}" stroke-dasharray="${5*w} ${3*w}"/>`+c.pts.map((p,i)=>`<circle cx="${p.x}" cy="${p.y}" r="${(i?3:5)/k}" fill="#fff" stroke="#f59e0b" stroke-width="${w}"/>`).join('')}
  else if(c.t=='rect'){h=`<rect x="${Math.min(c.p0.x,c.p1.x)}" y="${Math.min(c.p0.y,c.p1.y)}" width="${Math.abs(c.p1.x-c.p0.x)}" height="${Math.abs(c.p1.y-c.p0.y)}" fill="${GD.fc}" fill-opacity="${GD.fo*.6}" stroke="${GD.sc}" stroke-width="${w}" stroke-dasharray="${5*w} ${3*w}"/>`}
  else if(c.t=='dim'){h=dimSvg(dimBase(c.p0,c.p1),false)}
  else if(c.t=='era'){h=`<path d="M${c.pts.map(p=>p.x+' '+p.y).join('L')}Z" fill="#e11d1d" fill-opacity=".08" stroke="#e11d1d" stroke-width="${1.4/k}"/>`}
- sv.insertAdjacentHTML('beforeend',`<g id="gpv" pointer-events="none">${h}</g>`)}
+ sv.insertAdjacentHTML('beforeend',`<g id="gpv" pointer-events="none">${h}${snm}</g>`)}
 function finPoly(){const c=G.cur;if(!c||c.t!='poly')return;const P=c.pts;G.cur=null;if(P.length>=3)add(mkPoly(P));else{pv()}}
 const pip=(p,Z)=>{let r=false;for(let i=0,j=Z.length-1;i<Z.length;j=i++){const a=Z[i],b=Z[j];if((a.y>p.y)!=(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)r=!r}return r};
 function segT(a,b,c,d){const r={x:b.x-a.x,y:b.y-a.y},s={x:d.x-c.x,y:d.y-c.y},den=r.x*s.y-r.y*s.x;if(Math.abs(den)<1e-9)return null;const t=((c.x-a.x)*s.y-(c.y-a.y)*s.x)/den,u=((c.x-a.x)*r.y-(c.y-a.y)*r.x)/den;return t>0&&t<1&&u>=0&&u<=1?t:null}
@@ -3072,8 +3072,27 @@ function erase(Z){if(Z.length<4)return;let n=0;const res=[];
  for(const it of S.items){if(it.k!='w'){res.push(it);continue}const P=it.pts.map(p=>({x:p.x+it.x,y:p.y+it.y})),r=cutLine(P,Z);if(!r.cut){res.push(it);continue}n++;
   r.out.filter(c=>c.reduce((s,p,i)=>i?s+Math.hypot(p.x-c[i-1].x,p.y-c[i-1].y):0,0)>2).forEach((c,i)=>{const o=i?JSON.parse(JSON.stringify(it)):it;if(i){o.id=S.uid++;o.txt='';o.tOn=false}o.x=0;o.y=0;o.tp=null;o.pts=c;res.push(o)})}
  S.items=res;if(!S.items.some(i=>i.id==S.sel))S.sel=null;draw();props();toast(n?'線を切りました('+n+'本)':'囲んだ範囲に線がありません');setTimeout(ui,1400)}
+// ---- 線の交点への吸着(多角形・四角形の頂点)。Altキー押下中は吸着しない
+function snapG(p,e,ex){G.sn=null;if(G.alt||(e&&e.altKey))return p;
+ const tol=((e&&e.pointerType=='touch')?18:12)/z(),segs=[];
+ const near=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy;let t=L?((p.x-a.x)*dx+(p.y-a.y)*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-a.x-dx*t,p.y-a.y-dy*t)<=tol};
+ for(const it of S.items){if(it.id==ex||!it.pts||it.pts.length<2)continue;
+  if(!(it.k=='w'||it.k=='f'||(it.k=='g'&&(it.ty=='poly'||it.ty=='dim'))))continue;
+  const ox=it.x||0,oy=it.y||0,Q=it.pts.map(q=>({x:q.x+ox,y:q.y+oy})),cl=(it.k=='g'&&it.ty=='poly')||(it.k=='f'&&it.closed),n=cl?Q.length:Q.length-1;
+  for(let i=0;i<n;i++){const a=Q[i],b=Q[(i+1)%Q.length];if(near(a,b))segs.push({a,b})}}
+ if(!segs.length)return p;
+ let bx=null,bv=null;
+ for(let i=0;i<segs.length;i++)for(let j=i+1;j<segs.length;j++){const A=segs[i],B=segs[j],r={x:A.b.x-A.a.x,y:A.b.y-A.a.y},q={x:B.b.x-B.a.x,y:B.b.y-B.a.y},den=r.x*q.y-r.y*q.x;if(Math.abs(den)<1e-9)continue;
+  const t=((B.a.x-A.a.x)*q.y-(B.a.y-A.a.y)*q.x)/den,u=((B.a.x-A.a.x)*r.y-(B.a.y-A.a.y)*r.x)/den;if(t<-1e-9||t>1+1e-9||u<-1e-9||u>1+1e-9)continue;
+  const x=A.a.x+r.x*t,y=A.a.y+r.y*t,d=Math.hypot(x-p.x,y-p.y);if(d<=tol&&(!bx||d<bx.d))bx={x,y,d}}
+ if(bx){G.sn={x:bx.x,y:bx.y,t:'x'};return{x:bx.x,y:bx.y}}
+ for(const sg of segs)for(const v of[sg.a,sg.b]){const d=Math.hypot(v.x-p.x,v.y-p.y);if(d<=tol&&(!bv||d<bv.d))bv={x:v.x,y:v.y,d}}
+ if(bv){G.sn={x:bv.x,y:bv.y,t:'v'};return{x:bv.x,y:bv.y}}
+ return p}
+const snapMark=(m,k)=>{const r=7/k,w=1.6/k,c=m.t=='x'?'#e11d1d':'#0ea5e9';return m.t=='x'?`<path d="M${m.x-r} ${m.y-r}L${m.x+r} ${m.y+r}M${m.x+r} ${m.y-r}L${m.x-r} ${m.y+r}" stroke="${c}" stroke-width="${w*1.4}" fill="none"/><circle cx="${m.x}" cy="${m.y}" r="${r*1.3}" fill="none" stroke="${c}" stroke-width="${w}"/>`:`<circle cx="${m.x}" cy="${m.y}" r="${r}" fill="none" stroke="${c}" stroke-width="${w}"/>`};
+document.addEventListener('keydown',e=>{if(e.key=='Alt')G.alt=true},true);document.addEventListener('keyup',e=>{if(e.key=='Alt')G.alt=false},true);window.addEventListener('blur',()=>{G.alt=false});
 // ---- イベント
-sv.addEventListener('pointerdown',e=>{if(e.pointerType=='mouse'&&e.button!=0)return;if(e.pointerType=='touch'&&!e.isPrimary)return;const p=pt(e),k=z(),it=sel();
+sv.addEventListener('pointerdown',e=>{if(e.pointerType=='mouse'&&e.button!=0)return;if(e.pointerType=='touch'&&!e.isPrimary)return;let p=pt(e);const k=z(),it=sel();
  if(it&&it.ty=='poly'&&S.mode=='sel'&&!G.tool&&!G.cur&&!G.pm){const hh=e.target.closest&&e.target.closest('[data-h]'),hn=hh?hh.dataset.h:'';
   if(hn=='gvx'){e.stopImmediatePropagation();e.preventDefault();if(G.vs&&G.vs.id==it.id&&it.pts.length>3)it.pts.splice(G.vs.i,1);else toast('多角形は3点以上必要です');G.vs=null;draw();return}
   if(/^gv\d+$/.test(hn)){G.vs={id:it.id,i:+hn.slice(2)};requestAnimationFrame(draw)}
@@ -3084,6 +3103,7 @@ sv.addEventListener('pointerdown',e=>{if(e.pointerType=='mouse'&&e.button!=0)ret
  if(G.pm&&it&&it.ty=='poly'){const q={x:p.x-it.x,y:p.y-it.y};e.stopImmediatePropagation();
   if(G.pm=='del'){const i=it.pts.findIndex(v=>Math.hypot(v.x-q.x,v.y-q.y)<14/k);if(i>=0&&it.pts.length>3){it.pts.splice(i,1);draw()}}else addPt(it,q,14/k);return}
  if(!G.tool)return;e.stopImmediatePropagation();e.preventDefault();try{sv.setPointerCapture(e.pointerId)}catch(_){}
+ if(G.tool=='poly'||G.tool=='rect')p=snapG(p,e);
  if(G.tool=='sig'){add({id:S.uid++,k:'g',ty:'sig',name:'信号',x:p.x,y:p.y,w:48,a:0,pts:[]});return}
  if(G.tool=='rect')G.cur={t:'rect',p0:p,p1:p};
  else if(G.tool=='dim')G.cur={t:'dim',p0:p,p1:p};
@@ -3092,7 +3112,7 @@ sv.addEventListener('pointerdown',e=>{if(e.pointerType=='mouse'&&e.button!=0)ret
  G.mp=p;pv()},true);
 function addPtI(it,q,tol){let b=null;const P=it.pts;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],dx=c.x-a.x,dy=c.y-a.y,L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((q.x-a.x)*dx+(q.y-a.y)*dy)/L)),x=a.x+dx*t,y=a.y+dy*t,d=Math.hypot(q.x-x,q.y-y);if(!b||d<b.d)b={d,i,x,y}}if(b&&b.d<tol){P.splice(b.i+1,0,{x:b.x,y:b.y});return b.i+1}return -1}
 function addPt(it,q,tol){let b=null;const P=it.pts;for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],dx=c.x-a.x,dy=c.y-a.y,L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((q.x-a.x)*dx+(q.y-a.y)*dy)/L)),x=a.x+dx*t,y=a.y+dy*t,d=Math.hypot(q.x-x,q.y-y);if(!b||d<b.d)b={d,i,x,y}}if(b&&b.d<tol){P.splice(b.i+1,0,{x:b.x,y:b.y});draw();return true}return false}
-sv.addEventListener('pointermove',e=>{if(!G.tool)return;const p=pt(e),c=G.cur;G.mp=p;if(c){if(c.t=='rect')c.p1=p;else if(c.t=='dim')c.p1=e.shiftKey?p:hvSn(p,c.p0);else if(c.t=='era'){const l=c.pts[c.pts.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)*z()>2)c.pts.push(p)}}if(c)pv()});
+sv.addEventListener('pointermove',e=>{if(!G.tool)return;let p=pt(e);const c=G.cur;if(G.tool=='poly'||G.tool=='rect')p=snapG(p,e);else G.sn=null;G.mp=p;if(c){if(c.t=='rect')c.p1=p;else if(c.t=='dim')c.p1=e.shiftKey?p:hvSn(p,c.p0);else if(c.t=='era'){const l=c.pts[c.pts.length-1];if(Math.hypot(p.x-l.x,p.y-l.y)*z()>2)c.pts.push(p)}}pv()});
 window.addEventListener('pointerup',e=>{const c=G.cur;if(!c)return;if(c.t=='dim'){G.cur=null;const a=c.p0,b=c.p1;if(Math.hypot(b.x-a.x,b.y-a.y)*z()>6)add(mkDim(a,b));else add(mkDim({x:a.x-60,y:a.y},{x:a.x+60,y:a.y}))}else if(c.t=='rect'){G.cur=null;const a=c.p0,b=c.p1;if(Math.abs(a.x-b.x)*z()>4&&Math.abs(a.y-b.y)*z()>4)add(mkPoly([a,{x:b.x,y:a.y},b,{x:a.x,y:b.y}],'四角形'));else pv()}else if(c.t=='era'){G.cur=null;pv();erase(c.pts)}});
 sv.addEventListener('dblclick',e=>{if(G.tool=='poly'&&G.cur){e.stopImmediatePropagation();finPoly();return}const it0=sel();if(it0&&it0.ty=='dim'&&S.mode=='sel'){const t=document.querySelector('#g_dtx');if(t){t.focus();t.select()}e.stopImmediatePropagation();return}return},true);
 sv.addEventListener('contextmenu',e=>{if(G.tool=='poly'&&G.cur){e.preventDefault();finPoly()}});
@@ -3119,7 +3139,6 @@ document.getElementById('qbar').addEventListener('click',e=>{const b=e.target.cl
 })();
 </script>
 <style id="docBtnCss">
-#qbar .qgrp-doc{display:inline-flex;gap:4px;align-items:center}
 #qbar #rdOpenQ,#qbar #phOpenQ,#qbar #bpdfQ{background:#fecaca;border-color:#f87171;color:#7f1d1d;font-weight:700}
 #qbar #rdOpenQ:hover,#qbar #phOpenQ:hover,#qbar #bpdfQ:hover{background:#fca5a5}
 #qbar #pwaInst{background:#dcfce7;border-color:#86efac;color:#14532d;font-weight:700}
@@ -3127,6 +3146,32 @@ document.getElementById('qbar').addEventListener('click',e=>{const b=e.target.cl
 #qbar #bpdfQ{background:#dbeafe;border-color:#93c5fd;color:#1e3a8a}
 #qbar #bpdfQ:hover{background:#bfdbfe}
 </style>
+<style id="tb3Css">
+/* ===== ツールバー再構築: 横スクロールなし・グループ見出し付き・自動折返し ===== */
+#qbar .qr{flex-wrap:wrap;overflow:visible;gap:3px 0;padding:3px 8px;align-items:center}
+#qbar .qg{display:inline-flex;align-items:center;gap:2px;flex:none;padding:0 7px;border-left:1px solid var(--bd);min-height:30px}
+#qbar .qg:first-child{padding-left:0;border-left:0}
+#qbar .qg.r{margin-left:auto}
+#qbar .qg.e{border-left:1px solid var(--bd)}
+#qbar .qgl{font-size:10px;font-weight:700;line-height:1;color:var(--ac);background:var(--ac2);border-radius:4px;padding:3px 5px;margin-right:3px;white-space:nowrap;letter-spacing:.02em}
+#qbar .qgl:empty{display:none}
+#qbar .qb{height:28px;padding:0 8px;gap:5px;font-size:12.5px}
+#qbar .qb.ic{width:28px;padding:0}
+#qbar .qb.file{padding:0 10px}
+#qbar .qb.mini .lb{display:inline}#qbar .qb.mini{padding:0 8px}
+#qbar .qseg,#qcs{margin-left:4px}
+#qbar #qsite.qb{max-width:min(200px,24vw);line-height:26px}
+#qbar .qb.stepcal{margin-right:0}
+@media(pointer:coarse){
+ #qbar .qr{padding:4px 8px}
+ #qbar .qb{height:42px;min-width:42px;padding:0 11px;font-size:14px}
+ #qbar .qb.ic{width:42px}
+ #qbar .qg{min-height:44px;padding:0 6px}
+ #qbar .qgl{font-size:11px}
+}
+@media(max-width:900px){#qbar .qg.r{margin-left:0}}
+</style>
+
 
 <style>
 #rdm{display:none;position:fixed;inset:0;z-index:20;background:var(--bg);flex-direction:column;color:var(--tx)}
@@ -4617,10 +4662,76 @@ q('#bppr').onclick=async()=>{
 // ---- ボタン設置(上部ツールバー「出力」・左パネル「出力・表示」)
 if(q('#prt'))q('#prt').onclick=openBatch;
 const prtQ=document.querySelector('#qbar [data-f="print"]');
-if(prtQ){const b=document.createElement('button');b.id='bpdfQ';b.title='位置図・規制図・現況写真をまとめて1つのPDFに出力';b.className='qb mini';b.innerHTML='<span class="lb">📑 一括PDF</span>';b.onclick=openBatch;prtQ.parentNode.insertBefore(b,prtQ.nextSibling)}
+if(prtQ){const b=document.createElement('button');b.id='bpdfQ';b.title='位置図・規制図・現況写真をまとめて1つのPDFに出力';b.className='qb mini';b.innerHTML='<span class="lb">📑 <span class="tx">一括PDF</span></span>';b.onclick=openBatch;prtQ.parentNode.insertBefore(b,prtQ)}
 const prtS=document.getElementById('prt');
 if(prtS){const b=document.createElement('button');b.id='bpdfS';b.textContent='📑 一括PDF出力';b.style.fontWeight='700';b.onclick=openBatch;const r=document.createElement('div');r.className='row';r.appendChild(b);prtS.parentNode.insertAdjacentElement('afterend',r)}
 })();
 </script>
+<style id="tb4Css">
+/* ===== ツールバー コンパクト再構築 v4: 横スクロール廃止・ラベル帯を撤去・幅に応じてアイコン化 ===== */
+html body #qbar{background:var(--pn);border-bottom:1px solid var(--bd)}
+html body #qbar .qr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;padding:3px 8px;overflow:visible;min-height:0}
+html body #qbar .qr+.qr{border-top:1px solid var(--bd)}
+html body #qbar .qgl{display:none}
+html body #qbar .qg{display:inline-flex;align-items:center;gap:1px;flex:none;min-height:0;padding:0 6px;border-left:1px solid var(--bd)}
+html body #qbar .qg:first-child{padding-left:0;border-left:0}
+html body #qbar .qg.r{margin-left:auto}
+html body #qbar .qgrp-doc{display:inline-flex;align-items:center;gap:1px}
+html body #qbar .qb{height:28px;min-width:28px;padding:0 7px;gap:4px;font-size:12px;border-radius:6px}
+html body #qbar .qb.ic{width:28px;padding:0}
+html body #qbar .qb.zr{min-width:44px;padding:0 4px}
+html body #qbar .qb.file{padding:0 10px}
+html body #qbar .qb.mini .lb{display:inline}
+html body #qbar .qb svg{width:16px;height:16px}
+html body #qbar #qsite.qb{max-width:150px;line-height:26px;padding:0 10px}
+html body #qbar #qGuide{margin-left:2px}
+/* 申請書類ボタン: 色付きで目立たせつつ小さく */
+html body #qbar #rdOpenQ,html body #qbar #phOpenQ,html body #qbar #bpdfQ{padding:0 8px}
+/* タッチ端末: 押しやすさは確保しつつ以前(44px)より低く */
+@media(pointer:coarse){
+ html body #qbar .qr{padding:3px 6px;gap:3px 0}
+ html body #qbar .qb{height:36px;min-width:36px;padding:0 9px;font-size:13px;border-radius:8px}
+ html body #qbar .qb.ic{width:36px;padding:0}
+ html body #qbar .qb svg{width:18px;height:18px}
+ html body #qbar .qg{padding:0 4px;min-height:0}
+ html body #qbar #qsite.qb{line-height:34px}
+ html body #qbar .qb.zr{min-width:48px}
+}
+/* 〜1500px: 図形・注記はアイコンのみ(2段に収める) */
+@media(max-width:1500px){
+ html body #qbar #qr2 .qb.mini .lb{display:none}
+ html body #qbar #qr2 .qb.mini{padding:0;width:28px}
+}
+@media(max-width:1500px) and (pointer:coarse){html body #qbar #qr2 .qb.mini{width:36px}}
+/* 〜1280px: 使用頻度の低い小物(選択物/表示/図形/注記/印刷)をアイコンのみに */
+@media(max-width:1280px){
+ html body #qbar .qb.mini:not(#rdOpenQ):not(#phOpenQ):not(#bpdfQ):not(#qGuide) .lb{display:none}
+ html body #qbar .qb.mini:not(#rdOpenQ):not(#phOpenQ):not(#bpdfQ):not(#qGuide){padding:0;width:28px}
+}
+@media(max-width:1280px) and (pointer:coarse){
+ html body #qbar .qb.mini:not(#rdOpenQ):not(#phOpenQ):not(#bpdfQ):not(#qGuide){width:36px}
+}
+/* 〜1000px: 申請書類も短縮、右寄せ解除 */
+@media(max-width:1000px){
+ html body #qbar .qg.r{margin-left:0}
+ html body #qbar #qsite.qb{max-width:120px}
+}
+/* 〜760px(スマホ): 文字を畳んでアイコン化、全て折り返して一画面に収める */
+@media(max-width:760px){
+ html body #qbar .qr{flex-wrap:wrap;overflow:visible;padding:2px 4px}
+ html body #qbar .qg{padding:0 3px}
+ html body #qbar .tx,html body #qbar #qGuide .lb{display:none}
+ html body #qbar #qGuide .lb::before{content:"？";display:inline}
+ html body #qbar #qGuide .lb{display:inline}
+ html body #qbar #qGuide .lb{font-size:0}html body #qbar #qGuide .lb::before{font-size:15px}
+ html body #qbar .qb[data-q="cal"] .lb,html body #qbar .qb[data-q="sel"] .lb,html body #qbar .qb[data-q="meas"] .lb,
+ html body #qbar .qb[data-dd="pal"] .lb,html body #qbar .qb[data-q="scaf"] .lb,html body #qbar .qb[data-q="cone"] .lb,html body #qbar .qb[data-q="fence"] .lb,
+ html body #qbar .qb[data-w] .lb{display:none}
+ html body #qbar .qb[data-w],html body #qbar .qb[data-q="cal"],html body #qbar .qb[data-q="sel"],html body #qbar .qb[data-q="meas"],
+ html body #qbar .qb[data-dd="pal"],html body #qbar .qb[data-q="scaf"],html body #qbar .qb[data-q="cone"],html body #qbar .qb[data-q="fence"]{padding:0;width:36px}
+ html body #qbar .qb[data-dd="pal"] svg.cv{display:none}
+ html body #qbar #qsite.qb{max-width:96px}
+}
+</style>
 </body>
 </html>
