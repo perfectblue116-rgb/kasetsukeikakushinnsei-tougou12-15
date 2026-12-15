@@ -2501,7 +2501,7 @@ function scafSnap(p,raw){
  if(S.mode=='scaf'&&S.pts&&S.pts.length>=3&&Math.hypot(p.x-S.pts[0].x,p.y-S.pts[0].y)<9)return p;   // 最初の点に戻って閉じる操作を優先
  const R=SNAP_PX/(S.zoom||1),x0=p.x-R*1.5,x1=p.x+R*1.5,y0=p.y-R*1.5,y1=p.y+R*1.5,segs=[],ends=[];
  for(let pi=0;pi<pg.prims.length&&segs.length<400;pi++){const q=pg.prims[pi];if(q.t!=='pl')continue;if(q.ch&&JWW.getHideCh())continue;const b=q.b;if(b[2]<x0||b[0]>x1||b[3]<y0||b[1]>y1)continue;
-  const a=q.p;if(a.length>1)ends.push(a[0],a[a.length-1]);for(let i=0;i+1<a.length;i++){const ax=a[i][0],ay=a[i][1],bx=a[i+1][0],by=a[i+1][1];
+  const a=q.p;if(a.length>1)ends.push(a[0],a[a.length-1]);for(let i=1;i+1<a.length;i++){const ux=a[i][0]-a[i-1][0],uy=a[i][1]-a[i-1][1],vx=a[i+1][0]-a[i][0],vy=a[i+1][1]-a[i][1],lu=Math.hypot(ux,uy),lv=Math.hypot(vx,vy);if(lu>1e-6&&lv>1e-6&&Math.abs(Math.atan2(ux*vy-uy*vx,ux*vx+uy*vy))>.35&&a[i][0]>=x0&&a[i][0]<=x1&&a[i][1]>=y0&&a[i][1]<=y1)ends.push(a[i])}/*折れ線の角も吸着対象*/for(let i=0;i+1<a.length;i++){const ax=a[i][0],ay=a[i][1],bx=a[i+1][0],by=a[i+1][1];
    if(Math.max(ax,bx)<x0||Math.min(ax,bx)>x1||Math.max(ay,by)<y0||Math.min(ay,by)>y1)continue;
    if(Math.hypot(bx-ax,by-ay)<1e-6)continue;segs.push([ax,ay,bx,by,pi])}}
  let best=null,bd=R;const EP=.4;
@@ -3073,7 +3073,10 @@ function erase(Z){if(Z.length<4)return;let n=0;const res=[];
   r.out.filter(c=>c.reduce((s,p,i)=>i?s+Math.hypot(p.x-c[i-1].x,p.y-c[i-1].y):0,0)>2).forEach((c,i)=>{const o=i?JSON.parse(JSON.stringify(it)):it;if(i){o.id=S.uid++;o.txt='';o.tOn=false}o.x=0;o.y=0;o.tp=null;o.pts=c;res.push(o)})}
  S.items=res;if(!S.items.some(i=>i.id==S.sel))S.sel=null;draw();props();toast(n?'線を切りました('+n+'本)':'囲んだ範囲に線がありません');setTimeout(ui,1400)}
 // ---- 線の交点への吸着(多角形・四角形の頂点)。Altキー押下中は吸着しない
-function snapG(p,e,ex){G.sn=null;if(G.alt||(e&&e.altKey))return p;
+function snapG(p,e,ex){const r0=snapG0(p,e,ex);if(G.sn||G.alt||(e&&e.altKey))return r0;
+ try{const q=scafSnap(p);if(q&&q!==p&&(q.x!==p.x||q.y!==p.y)){G.sn={x:q.x,y:q.y,t:'x'};return{x:q.x,y:q.y}}}catch(_){}   // 取込図面(JWW/PDF)の線の交点・端点・角に吸着
+ return r0}
+function snapG0(p,e,ex){G.sn=null;if(G.alt||(e&&e.altKey))return p;
  const tol=((e&&e.pointerType=='touch')?18:12)/z(),segs=[];
  const near=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy;let t=L?((p.x-a.x)*dx+(p.y-a.y)*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p.x-a.x-dx*t,p.y-a.y-dy*t)<=tol};
  for(const it of S.items){if(it.id==ex||!it.pts||it.pts.length<2)continue;
