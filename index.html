@@ -2949,8 +2949,8 @@ aside,aside *,#pbox,#pbox *,#ddm,#ddm *,#conePitchPop,#conePitchPop *,.mn,.mn *,
 
  // ---- 使い方ガイド ----
  const G=document.getElementById('guide'),KEY='kasetsu_guide_off';
- const open=()=>{G.classList.add('on');try{document.getElementById('gNo').checked=localStorage.getItem(KEY)==='1'}catch(e){}};
- const close=()=>{G.classList.remove('on');try{document.getElementById('gNo').checked?localStorage.setItem(KEY,'1'):localStorage.removeItem(KEY)}catch(e){}};
+ const open=()=>{G.classList.add('on');document.documentElement.classList.add('gopen');try{document.getElementById('gNo').checked=localStorage.getItem(KEY)==='1'}catch(e){}};
+ const close=()=>{G.classList.remove('on');document.documentElement.classList.remove('gopen');try{document.getElementById('gNo').checked?localStorage.setItem(KEY,'1'):localStorage.removeItem(KEY)}catch(e){}};
  G.addEventListener('click',e=>{if(e.target===G||e.target.closest('[data-gclose]'))close()});
  document.addEventListener('keydown',e=>{if(e.key=='Escape'&&G.classList.contains('on'))close()});
 
@@ -4796,6 +4796,8 @@ html body #qbar #qr1 .qg.r{margin-left:auto}
 @media(max-width:760px){
  html body #rdm,html body #phm,html body #crm,html body #modal,html body #bpm,html body #guide{padding-top:max(0px,env(titlebar-area-height,0px))}
 }
+/* 使い方ダイアログ表示中は、上部バーのウィンドウ移動領域がダイアログの×を覆って押せなくなるのを防ぐ */
+html.gopen body #qbar #qr1{-webkit-app-region:no-drag;app-region:no-drag}
 </style>
 <script>
 /* 全画面画面の開閉などで画面全体がずれたまま戻らない問題の対策 */
