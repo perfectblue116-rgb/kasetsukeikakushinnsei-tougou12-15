@@ -2496,6 +2496,47 @@ async function pdfSnapBuild(page,cache){
   commit();
   if(S.pdfSnap===cache)cache.ready=true;
  }catch(e){console.warn('PDF吸着データ作成失敗',e);cache.ready=false}}
+// ---- 画像背景(地図・スキャン図面など線データを持たない図面)の線の交点・角への吸着 ----
+// カーソル付近の暗い画素から直線をハフ変換で検出し、2本の線の交点(コーナー)にスナップする
+function rasterSnap(p,tolPx){
+ try{
+  const z=S.zoom||1;let cvs=cv,sc=cv.width/S.W,ox=0,oy=0;
+  const c2=document.getElementById('cv2');
+  if(c2&&c2.style.display!=='none'&&c2.width>2&&typeof hiSt!=='undefined'&&hiSt&&p.x*z>=hiSt.x0&&p.x*z<=hiSt.x1&&p.y*z>=hiSt.y0&&p.y*z<=hiSt.y1){
+   cvs=c2;sc=c2.width/((hiSt.x1-hiSt.x0)/z);ox=hiSt.x0/z;oy=hiSt.y0/z}
+  if(!cvs||!cvs.width)return null;
+  const cx=(p.x-ox)*sc,cy=(p.y-oy)*sc,Wc=Math.max(6,Math.min(48,Math.round(tolPx/z*sc)));
+  const X0=Math.max(0,Math.floor(cx)-Wc),Y0=Math.max(0,Math.floor(cy)-Wc),X1=Math.min(cvs.width,Math.floor(cx)+Wc+1),Y1=Math.min(cvs.height,Math.floor(cy)+Wc+1);
+  const w=X1-X0,h=Y1-Y0;if(w<8||h<8)return null;
+  const d=cvs.getContext('2d').getImageData(X0,Y0,w,h).data,pts=[];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3]>128&&d[i]*.299+d[i+1]*.587+d[i+2]*.114<130)pts.push([x+.5,y+.5])}
+  if(pts.length<6||pts.length>w*h*.45)return null;
+  const mx=cx-X0,my=cy-Y0,NA=90,R=Math.ceil(Math.hypot(w,h)),NB=2*R+1,acc=new Int16Array(NA*NB),cs=[],sn=[];
+  for(let a=0;a<NA;a++){const t=a*Math.PI/NA;cs.push(Math.cos(t));sn.push(Math.sin(t))}
+  for(const q of pts){const qx=q[0]-mx,qy=q[1]-my;for(let a=0;a<NA;a++)acc[a*NB+Math.round(qx*cs[a]+qy*sn[a])+R]++}
+  const minV=Math.max(7,Math.round(Wc*.4)),peaks=[];
+  for(let k=0;k<6;k++){let bi=-1,bv=minV-1;for(let i=0;i<acc.length;i++)if(acc[i]>bv){bv=acc[i];bi=i}
+   if(bi<0)break;const a0=Math.floor(bi/NB),r0=bi%NB-R;peaks.push({a:a0,r:r0,v:bv});
+   for(let da=-4;da<=4;da++){const a=((a0+da)%NA+NA)%NA;for(let dr=-4;dr<=4;dr++){const r=r0+dr;if(r>=-R&&r<=R)acc[a*NB+r+R]=0}}}
+  if(peaks.length<2)return null;
+  const lines=[];
+  for(const pk of peaks){const t=pk.a*Math.PI/NA,c=Math.cos(t),s=Math.sin(t),sel=[];
+   for(const q of pts){const dd=(q[0]-mx)*c+(q[1]-my)*s-pk.r;if(Math.abs(dd)<=2.2)sel.push(q)}
+   if(sel.length<minV)continue;
+   let sx=0,sy=0;for(const q of sel){sx+=q[0];sy+=q[1]}sx/=sel.length;sy/=sel.length;
+   let sxx=0,sxy=0,syy=0;for(const q of sel){const a=q[0]-sx,b=q[1]-sy;sxx+=a*a;sxy+=a*b;syy+=b*b}
+   const th=.5*Math.atan2(2*sxy,sxx-syy);lines.push({x:sx,y:sy,dx:Math.cos(th),dy:Math.sin(th)})}
+  let best=null,bd=Wc*1.0;
+  for(let i=0;i<lines.length;i++)for(let j=i+1;j<lines.length;j++){
+   const A=lines[i],B=lines[j],den=A.dx*B.dy-A.dy*B.dx;if(Math.abs(den)<.34)continue;   // 約20°未満の交差は除外
+   const t=((B.x-A.x)*B.dy-(B.y-A.y)*B.dx)/den,ix=A.x+A.dx*t,iy=A.y+A.dy*t,dist=Math.hypot(ix-mx,iy-my);
+   if(dist>=bd)continue;
+   let near=0;for(const q of pts)if(Math.abs(q[0]-ix)<=3.5&&Math.abs(q[1]-iy)<=3.5)near++;
+   if(near<3)continue;   // 実際に線が交わっている(または角がある)場所だけ
+   bd=dist;best={x:ix,y:iy}}
+  if(!best)return null;
+  return{x:(X0+best.x)/sc+ox,y:(Y0+best.y)/sc+oy};
+ }catch(e){return null}}
 function scafSnap(p,raw){
  const pg=S.jww||pdfSnapGet();if(!pg||!pg.prims)return p;
  if(S.mode=='scaf'&&S.pts&&S.pts.length>=3&&Math.hypot(p.x-S.pts[0].x,p.y-S.pts[0].y)<9)return p;   // 最初の点に戻って閉じる操作を優先
@@ -3075,6 +3116,7 @@ function erase(Z){if(Z.length<4)return;let n=0;const res=[];
 // ---- 線の交点への吸着(多角形・四角形の頂点)。Altキー押下中は吸着しない
 function snapG(p,e,ex){const r0=snapG0(p,e,ex);if(G.sn||G.alt||(e&&e.altKey))return r0;
  try{const q=scafSnap(p);if(q&&q!==p&&(q.x!==p.x||q.y!==p.y)){G.sn={x:q.x,y:q.y,t:'x'};return{x:q.x,y:q.y}}}catch(_){}   // 取込図面(JWW/PDF)の線の交点・端点・角に吸着
+ try{const q=rasterSnap(p,(e&&e.pointerType=='touch')?22:16);if(q){G.sn={x:q.x,y:q.y,t:'x'};return{x:q.x,y:q.y}}}catch(_){}   // 画像の図面は画素から線を検出
  return r0}
 function snapG0(p,e,ex){G.sn=null;if(G.alt||(e&&e.altKey))return p;
  const tol=((e&&e.pointerType=='touch')?18:12)/z(),segs=[];
