@@ -4741,7 +4741,17 @@ html body #qbar #qr1 .qg.r{margin-left:auto}
 @media (display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui),(display-mode: window-controls-overlay),(display-mode: tabbed){
  html body #qbar #qr1{padding-right:max(8px,min(548px,63vw),calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw)));min-height:32px}
  html body #qbar #qr1 .qg.r{margin-left:0}
+ html body #rdm,html body #phm,html body #crm,html body #modal{padding-top:max(34px,env(titlebar-area-height,0px))}
+ html body #bpm,html body #guide{padding-top:max(40px,env(titlebar-area-height,0px))}
+}
+@media(max-width:760px){
+ html body #rdm,html body #phm,html body #crm,html body #modal,html body #bpm,html body #guide{padding-top:max(0px,env(titlebar-area-height,0px))}
 }
 </style>
+<script>
+/* 全画面画面の開閉などで画面全体がずれたまま戻らない問題の対策 */
+(function(){var f=function(){if(window.scrollX||window.scrollY)window.scrollTo(0,0);var e=document.scrollingElement;if(e&&(e.scrollLeft||e.scrollTop)){e.scrollLeft=0;e.scrollTop=0}};
+window.addEventListener('scroll',f,{passive:true});document.addEventListener('click',function(){setTimeout(f,0)},true);})();
+</script>
 </body>
 </html>
