@@ -4413,7 +4413,7 @@ const DIRS=['北方向から撮影','南方向から撮影','東方向から撮�
 const eFr=()=>({img:null,sh:[],dir:'',cm:''});
 const newPage=l=>({layout:l,fr:Array.from({length:l},eFr)});
 const newP=()=>({ver:2,title:'● 現況写真',cur:0,pages:[newPage(2)]});
-let P=newP(),tool='sel',sel=null,mp=null,drag=null,col='#ef4444',op=.35,fs=22,lwv=2.5,pend=null,uid=1,cf=0;
+let hi=-1,P=newP(),tool='sel',sel=null,mp=null,drag=null,col='#ef4444',op=.35,fs=22,lwv=2.5,pend=null,uid=1,cf=0;
 const pg=()=>P.pages[P.cur],FRM=()=>LAY[pg().layout],hasImg=p=>p.fr.some(d=>d.img);
 const css=`#phm{display:none;position:fixed;inset:0;z-index:12;background:var(--bg);flex-direction:column}
 #phm.on{display:flex}#phbar,#phbar2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:var(--pn);border-bottom:1px solid var(--bd)}
@@ -4423,6 +4423,9 @@ const css=`#phm{display:none;position:fixed;inset:0;z-index:12;background:var(--
 #phbar .sp{flex:1}#phmain{flex:1;overflow:auto;padding:10px;display:flex;justify-content:center;background:#9aa3ad}
 #phsv{background:#fff;box-shadow:0 2px 12px #0006;touch-action:none;max-width:100%;height:auto;width:min(100%,calc((100vh - 150px)*210/297));user-select:none;-webkit-user-select:none}
 #phsv *{user-select:none;-webkit-user-select:none}
+#phbar button,#phbar2 button,#phbar label,#phbar2 label,#phbar b,#phbar2 b,#phbar2 select,#phbar2 .small{font-weight:700}
+#phbar{position:relative;padding-right:96px}#phbar #phx{position:absolute;right:10px;top:6px}
+#phmain.dz{outline:4px dashed #2563eb;outline-offset:-6px}
 #phhint{font-size:12px;padding:3px 10px;background:#fff7d6;color:#78350f}
 #phpn{font-weight:700;min-width:54px;text-align:center}
 #phpr{display:none}
@@ -4437,7 +4440,7 @@ m.innerHTML=`<div id="phbar"><b>📷 現況写真</b>
 <label>文字 <input type="number" id="phfs" value="22" min="6" max="120" style="width:54px"></label>
 <label>線 <input type="number" id="phlw" value="2.5" min="0.5" max="20" step="0.5" style="width:50px"></label>
 <input type="text" id="phtxt" placeholder="選択した寸法値/文字を編集" style="width:150px" disabled>
-<button id="phdel">🗑 図形削除</button><button id="phrm" title="選んだ枠の写真を外す">写真を外す</button>
+<button id="phdel">🗑 図形削除</button><button id="phbulk" title="複数の写真をまとめて選び、空いている枠へ順番に挿入(足りなければページを自動追加)">📁 写真一括挿入</button><button id="phrm" title="選んだ枠の写真を外す">写真を外す</button>
 <span class="sp"></span><button id="phpng">🖼 画像保存</button><button id="phpdf">📄 PDF保存(全ページ)</button><button id="phbp" title="位置図・規制図・現況写真をまとめて1つのPDFにします">📑 一括PDF</button><button id="phprt">🖨 印刷</button><button id="phx">✕ 閉じる</button></div>
 <div id="phbar2"><b>ページ</b>
 <button id="phpv" title="前のページ">◀</button><span id="phpn">1 / 1</span><button id="phnx" title="次のページ">▶</button>
@@ -4446,10 +4449,10 @@ m.innerHTML=`<div id="phbar"><b>📷 現況写真</b>
 <span style="width:10px"></span><b>撮影方向</b><span class="small" id="phcf"></span>
 <select id="phdsel"><option value="">(選択して挿入)</option>${DIRS.map(d=>`<option>${d}</option>`).join('')}<option value="__none">(方角を消す)</option></select>
 <input type="text" id="phdir" placeholder="直接入力もできます" maxlength="30"><textarea id="phcm" rows="2" placeholder="コメント(撮影方向の横/下に表示・改行可)" style="width:280px;font-size:12px;vertical-align:middle"></textarea></div>
-<div id="phhint"></div><div id="phmain"><svg id="phsv" viewBox="0 0 ${W} ${H}" xmlns="${NS}"></svg><div id="phpr"></div></div><input type="file" id="phf" accept="image/*" hidden>`;
+<div id="phhint"></div><div id="phmain"><svg id="phsv" viewBox="0 0 ${W} ${H}" xmlns="${NS}"></svg><div id="phpr"></div></div><input type="file" id="phf" accept="image/*" multiple hidden><input type="file" id="phfb" accept="image/*" multiple hidden>`;
 document.body.appendChild(m);
 const sv=$('#phsv'),hint=$('#phhint');
-const HINT={sel:'図形をタップで選択→ドラッグで移動。○をドラッグで伸縮/頂点移動、緑の小○をドラッグで折れ点追加、文字もドラッグで移動。ダブルタップで多角形の折れ点追加/削除・寸法値編集。撮影方向の欄をタップで入力。',poly:'写真上を順にタップして頂点指定、ダブルタップ(または最初の点付近タップ)で確定。',dim:'写真上で2点をタップ→寸法値を入力(作図後は選択状態になり移動・伸縮・文字編集できます)。',text:'写真上をタップして文字を入力。',vadd:'多角形を選択し、辺をタップするとその位置に折れ点を追加します。',vdel:'多角形を選択し、折れ点をタップすると削除します(3点以上を維持)。'};
+const HINT={sel:'図形をタップで選択→ドラッグで移動。○をドラッグで伸縮/頂点移動、緑の小○をドラッグで折れ点追加、文字もドラッグで移動。ダブルタップで多角形の折れ点追加/削除・寸法値編集。撮影方向の欄をタップで入力。写真は枠へドラッグ&ドロップでも挿入でき、複数ドロップや「写真一括挿入」で順番に入ります。',poly:'写真上を順にタップして頂点指定、ダブルタップ(または最初の点付近タップ)で確定。',dim:'写真上で2点をタップ→寸法値を入力(作図後は選択状態になり移動・伸縮・文字編集できます)。',text:'写真上をタップして文字を入力。',vadd:'多角形を選択し、辺をタップするとその位置に折れ点を追加します。',vdel:'多角形を選択し、折れ点をタップすると削除します(3点以上を維持)。'};
 function setTool(t){tool=t;pend=null;m.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==t));hint.textContent=HINT[t];draw()}
 m.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
 const E=(n,a,t)=>{let s='<'+n;for(const k in a)s+=` ${k}="${String(a[k]).replace(/"/g,'&quot;')}"`;return s+(t==null?'/>':'>'+t+'</'+n+'>')};
@@ -4503,6 +4506,7 @@ function pageInner(p,ui,pi){
  return h}
 function draw(){
  let h=pageInner(pg(),true,P.cur);
+ if(hi>=0&&FRM()[hi]){const f=FRM()[hi];h+=E('rect',{x:f.x,y:f.y,width:f.w,height:f.h,fill:'#2563eb','fill-opacity':.15,stroke:'#2563eb','stroke-width':5,'stroke-dasharray':'14 7','pointer-events':'none'})}
  if(pend){if(pend.k=='poly'){h+=E('polyline',{points:pend.p.concat(mp?[mp]:[]).map(q=>q.join(',')).join(' '),fill:'none',stroke:col,'stroke-width':3,'stroke-dasharray':'8 5'});pend.p.forEach((q,j)=>h+=E('circle',{cx:q[0],cy:q[1],r:j?6:10,fill:j?col:'#fff',stroke:col,'stroke-width':2}))}
   else if(pend.k=='dim'){h+=E('circle',{cx:pend.p[0][0],cy:pend.p[0][1],r:7,fill:col});if(mp)h+=E('line',{x1:pend.p[0][0],y1:pend.p[0][1],x2:mp[0],y2:mp[1],stroke:col,'stroke-width':2.5,'stroke-dasharray':'8 5'})}}
  sv.innerHTML=h}
@@ -4515,10 +4519,45 @@ const pt=e=>{const r=sv.getBoundingClientRect();return[(e.clientX-r.left)/r.widt
 const frOf=p=>FRM().findIndex(f=>p[0]>=f.x&&p[0]<=f.x+f.w&&p[1]>=f.y&&p[1]<=f.y+f.h);
 const find=id=>{const fr=pg().fr;for(let i=0;i<fr.length;i++){const s=fr[i].sh.find(x=>x.id==id);if(s)return{s,i}}return null};
 function pickImg(i){pend=null;m._fi=i;$('#phf').value='';$('#phf').click()}
-$('#phf').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{
-  // 長辺1600pxに縮小して保存容量を抑える
+// ---- 写真挿入(ファイル選択・一括挿入・ドラッグ&ドロップ共通)
+function loadImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();
+ im.onload=()=>{try{// 長辺1600pxに縮小して保存容量を抑える
   const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-  const d=pg().fr[m._fi];d.img={src:c.toDataURL('image/jpeg',.88),w:c.width,h:c.height};d.sh=[];cf=m._fi;draw();syncBar();persist()};im.src=rd.result};rd.readAsDataURL(f)};
+  const o={src:c.toDataURL('image/jpeg',.88),w:c.width,h:c.height};URL.revokeObjectURL(u);res(o)}catch(x){URL.revokeObjectURL(u);rej(x)}};
+ im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('load'))};im.src=u})}
+const isImgFile=f=>/^image\//.test(f.type)||/\.(jpe?g|png|gif|webp|bmp|avif)$/i.test(f.name);
+let placing=false;
+// pi/fi から順に写真を入れる。force=true なら最初の1枚は指定枠へ(既存写真は置換)、以降は空き枠へ。ページが足りなければ追加。
+async function placeImgs(files,pi,fi,force){
+ files=[...files].filter(isImgFile);if(!files.length){alert('画像ファイルがありません。');return}
+ if(placing)return;placing=true;const old=hint.textContent;let ng=0,first=null,last=null;
+ try{
+  for(let k=0;k<files.length;k++){
+   hint.textContent='写真を読み込み中… '+(k+1)+' / '+files.length;
+   let im;try{im=await loadImg(files[k])}catch(e){ng++;continue}
+   if(!(k==0&&force)||first){ // 空き枠を探す(必要ならページ追加)
+    for(;;){if(pi>=P.pages.length)P.pages.push(newPage(P.pages[P.pages.length-1].layout));
+     const fr=P.pages[pi].fr;if(fi>=fr.length){pi++;fi=0;continue}if(!fr[fi].img)break;fi++}}
+   const d=P.pages[pi].fr[fi];d.img=im;d.sh=[];if(!first)first={pi,fi};last={pi,fi};fi++;
+  }
+ }finally{placing=false;hint.textContent=old}
+ if(first){P.cur=first.pi;cf=first.fi;sel=null;pend=null;draw();syncBar();persist()}
+ if(ng)alert(ng+'枚の画像を読み込めませんでした(未対応の形式の可能性があります)。');
+}
+$('#phf').onchange=e=>{const fs=e.target.files;if(fs&&fs.length)placeImgs(fs,P.cur,m._fi,true);e.target.value=''};
+$('#phfb').onchange=e=>{const fs=e.target.files;if(fs&&fs.length)placeImgs(fs,P.cur,0,false);e.target.value=''};
+$('#phbulk').onclick=()=>{pend=null;$('#phfb').value='';$('#phfb').click()};
+// ドラッグ&ドロップ(枠の上にドロップ→その枠へ。複数ならその後の空き枠へ順に。枠の外ならこのページの空き枠から)
+const hasFiles=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
+const onSv=e=>!!(e.target.closest&&e.target.closest('#phsv'));
+m.addEventListener('dragover',e=>{if(!hasFiles(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy';
+ const i=onSv(e)?frOf(pt(e)):-1;if(i!==hi){hi=i;draw()}m.querySelector('#phmain').classList.toggle('dz',i<0)});
+m.addEventListener('dragleave',e=>{if(!e.relatedTarget&&(hi!==-1)){hi=-1;draw()}if(!e.relatedTarget)m.querySelector('#phmain').classList.remove('dz')});
+m.addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();
+ const i=onSv(e)?frOf(pt(e)):-1;hi=-1;m.querySelector('#phmain').classList.remove('dz');draw();
+ const fs=e.dataTransfer.files;if(!fs||!fs.length)return;
+ if(i>=0){const d=pg().fr[i];if(d.img&&d.sh.length&&!confirm('枠'+(i+1)+'の写真を差し替えます。描いた図形は消えます。よろしいですか?'))return;placeImgs(fs,P.cur,i,true)}
+ else placeImgs(fs,P.cur,0,false)});
 let lastTap=0,lastDn={t:0,x:0,y:0};
 const snapHV=(o,p)=>{const dx=p[0]-o[0],dy=p[1]-o[1],L=Math.hypot(dx,dy);if(L<1)return p;const a=Math.abs(Math.atan2(dy,dx))*180/Math.PI;if(a<3||a>177)return[p[0],o[1]];if(Math.abs(a-90)<3)return[o[0],p[1]];return p};
 function polyAdd(s,p,tol){tol=tol||40;const n=s.p.length;let best=-1,bd=1e9,bq=null;
