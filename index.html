@@ -221,7 +221,7 @@ window.__svgImg=function(x0){
 <div class="row"><button id="measBtn">スケール(2点間の距離を測定)</button><button id="measClr">測定消去</button></div>
 <div id="measOut" class="small"></div>
 <div class="row"><button id="calBtn">図面寸法の2点指定→縮尺校正</button><span id="calBox" style="display:none">図面の寸法値<input id="calM" type="number" step="1" style="width:70px">mm<button id="calOk">OK</button></span></div>
-<details class="hp"><summary>使い方・説明</summary><div class="small">※PDF・JWWファイルは図面画面へドラッグ&ドロップでも読込めます(JWWは自動でPDF化して表示し、縮尺も自動設定)。<br>※校正後は上の「スケール」ボタンで、始点・終点を2回クリックすると2点間の実寸距離を表示します(Shiftで水平/垂直に固定、Escで終了)。<br>※基準はA3。図面上の寸法線の両端を2点クリックし、図面に書かれた寸法値(mm)をそのまま入力すると、全配置物のサイズが自動で合います。縮尺の文字(S=1/100等)も自動検出します。</div></details>
+<details class="hp"><summary>使い方・説明</summary><div class="small">※PDF・JWWファイルは図面画面へドラッグ&ドロップでも読込めます(JWWは自動でPDF化して表示し、縮尺も自動設定)。<br>※校正後は上部の「測定」→「2点間の距離を測定」で、始点・終点を2回クリックすると2点間の実寸距離を表示します(Shiftで水平/垂直に固定、Escで終了)。<br>※基準はA3。図面上の寸法線の両端を2点クリックし、図面に書かれた寸法値(mm)をそのまま入力すると、全配置物のサイズが自動で合います。縮尺の文字(S=1/100等)も自動検出します。</div></details>
 </div></details>
 <details class="sec" data-k="pal" open><summary>② 仮設物を追加</summary><div class="sb"><div class="small">車両・重機は提供CAD図の実形状。クリックで図面中央に配置→ドラッグで移動。</div>
 <div id="pal" class="pal"></div>
@@ -2238,7 +2238,7 @@ csp.addEventListener('input',()=>{if(document.activeElement!==cpIn){cpIn.value=c
 let dismissed=false;
 $$('cpX').onclick=()=>{dismissed=true;pop.style.display='none'};
 const clampAt=(x,y)=>{const w=pop.offsetWidth||252,h=pop.offsetHeight||150;pop.style.left=Math.max(0,Math.min(x,innerWidth-w))+'px';pop.style.top=Math.max(0,Math.min(y,innerHeight-Math.min(h,60)))+'px'};
-function place(){const b=document.querySelector('#qbar [data-q="cone"]'),q=$$('qbar'),r=b&&b.getBoundingClientRect(),qr=q&&q.getBoundingClientRect();
+function place(){const b=document.querySelector('#tabK2')||document.querySelector('#qbar [data-q="cone"]'),q=$$('qbar'),r=b&&b.getBoundingClientRect(),qr=q&&q.getBoundingClientRect();
  if(r&&r.width>0&&r.height>0&&qr&&qr.height>0)clampAt(r.left,Math.max(r.bottom,qr.bottom)+6);else clampAt(12,60)}
 function syncPop(){
  if(S.mode!=='cone'){dismissed=false;pop.style.display='none';return}
@@ -2333,8 +2333,9 @@ aside{grid-column:1;grid-row:2;min-height:0}
   png:()=>g('png').click(),print:()=>g('prt').click(),pdfA4:()=>window.savePdf&&window.savePdf('A4'),pdfA3:()=>window.savePdf&&window.savePdf('A3')};
  let cur=null;
  const close=()=>{if(!cur)return;cur.m.hidden=true;cur.b.classList.remove('mopen');cur.b.setAttribute('aria-expanded','false');cur=null};
- const open=b=>{const m=g(b.dataset.menu);if(!m)return;close();m.hidden=false;
-  const r=b.getBoundingClientRect(),w=m.offsetWidth;
+ window.closeMenu=close;
+ const open=b=>{const m=g(b.dataset.menu);if(!m)return;const tm=b.closest('.tabm'),an=tm?document.querySelector('[data-menu="'+tm.id+'"]'):b;close();m.hidden=false;
+  const r=an.getBoundingClientRect(),w=m.offsetWidth;
   m.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+'px';m.style.top=(r.bottom+4)+'px';
   m.style.maxHeight=Math.max(160,innerHeight-r.bottom-16)+'px';m.style.overflowY='auto';
   b.classList.add('mopen');b.setAttribute('aria-expanded','true');cur={m,b};
@@ -4798,7 +4799,7 @@ html body #qbar #qr1{padding-left:max(8px,env(titlebar-area-x,0px));padding-righ
 html body #qbar #qr1 button,html body #qbar #qr1 input,html body #qbar #qr1 select{-webkit-app-region:no-drag;app-region:no-drag}
 html body #qbar #qr1 .qg.r{margin-left:auto}
 /* ブラウザが env() を返さない(全画面ホバー表示等の)アプリ版でも、右上の帯の下にボタンが隠れないよう固定で空ける */
-@media (display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui),(display-mode: window-controls-overlay),(display-mode: tabbed){
+@media (display-mode: standalone) and (pointer:fine),(display-mode: fullscreen) and (pointer:fine),(display-mode: minimal-ui) and (pointer:fine),(display-mode: window-controls-overlay),(display-mode: tabbed) and (pointer:fine){
  html body #qbar #qr1{padding-right:max(8px,min(548px,63vw),calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw)));min-height:32px}
  html body #qbar #qr1 .qg.r{margin-left:0}
  html body #rdm,html body #phm,html body #crm,html body #modal{padding-top:max(34px,env(titlebar-area-height,0px))}
@@ -4854,7 +4855,7 @@ setInterval(function(){var b=document.getElementById('snapBadge');if(b&&!documen
  m.innerHTML='<div class="mh">道路矢印を選ぶ(元画像トレース版・クリックで図面の中央に貼り付け)</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:4px">'+
   Object.keys(ARW).map(k=>`<button type="button" class="mi" data-ra="${k}" role="menuitem" style="flex-direction:column;justify-content:flex-start;gap:4px;padding:8px 4px;background:#e8eef5;border:1px solid var(--bd)">${th(k)}<small style="text-align:center;font-size:10.5px;line-height:1.25">${ARW[k].n.replace('矢印','')}</small></button>`).join('')+'</div><div class="mh" style="font-weight:400">貼り付け後はドラッグで移動、回転・拡大縮小が可能。大きさ・向きは自由に調整できます。</div>';
  document.body.appendChild(m);
- m.addEventListener('click',e=>{const b=e.target.closest('[data-ra]');if(b){addRoadArrow(b.dataset.ra);m.hidden=true;const t=document.querySelector('[data-menu="amenu"]');if(t){t.classList.remove('mopen');t.setAttribute('aria-expanded','false')}}});
+ m.addEventListener('click',e=>{const b=e.target.closest('[data-ra]');if(b){addRoadArrow(b.dataset.ra);window.closeMenu&&window.closeMenu();m.hidden=true;const t=document.querySelector('[data-menu="amenu"]');if(t){t.classList.remove('mopen');t.setAttribute('aria-expanded','false')}}});
  // ツールバーのボタン
  const f=document.querySelector('#qbar [data-q="fence"]');
  if(f){const b=document.createElement('button');b.type='button';b.className='qb';b.dataset.menu='amenu';b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');b.title='道路矢印(直進・左折・右折など7種)を図面に貼り付け';
@@ -4863,6 +4864,100 @@ setInterval(function(){var b=document.getElementById('snapBadge');if(b&&!documen
  install();
  // 保存データの読込後でも描画できるよう、定義を先に用意して再描画
  try{draw()}catch(_){}
+})();
+</script>
+<style id="tabCss">
+/* ===== 上部タブ: PC・iPadで同じ並び・同じ表示 ===== */
+html body #qbar .qr{flex-wrap:nowrap}
+html body #qbar .qr.wrap{flex-wrap:wrap}
+html body #qbar #qr1 .qg{padding:0 4px}
+html body #qbar #qr1 .qg:first-child{padding-left:0}
+html body #qbar #qr1 .qb:not(.ic):not(.zr){padding:0 6px!important}
+html body #qbar .qr .qb{height:34px;min-width:34px;padding:0 8px;gap:4px;font-size:13px;width:auto}
+html body #qbar .qr .qb.ic{width:34px;padding:0}
+html body #qbar .qr .qb .lb,html body #qbar .qr .qb .tx{display:inline!important}
+html body #qbar .qr .qb.mini{width:auto!important;padding:0 8px!important}
+html body #qbar .qr .qb svg:not(.cv){width:17px;height:17px}
+html body #qbar .qr .qb svg.cv{display:inline;width:12px;height:12px}
+html body #qbar #qsite.qb{max-width:150px;line-height:32px;padding:0 10px}
+html body #qbar #qr2 .qb{padding:0 10px}
+#qbar .tabm{min-width:240px}
+#qbar .tabm[hidden]{display:none}
+html body #qbar .tabm .qb{width:100%;height:40px;justify-content:flex-start;gap:10px;padding:0 10px;font-size:14px;flex:none}
+html body #qbar .tabm .qb .lb{display:inline}
+html body #qbar .tabm .qb svg{width:18px;height:18px}
+html body #qbar .tabm .qb.on{background:var(--ac);color:#fff}
+html body #qbar .tabm .qb[hidden]{display:none}
+.tabm .mh{font-weight:700}
+/* 上部で操作する項目は左パネルに出さない */
+aside details.sec[data-k="scaf"],aside details.sec[data-k="img"],aside details.sec[data-k="ann"],aside details.sec[data-k="cr"]{display:none!important}
+aside #measBtn,aside #measClr,aside #measOut{display:none!important}
+#pal .g-safe{display:none!important}
+aside details.sec.flash{outline:3px solid var(--ac)}
+</style>
+<script id="tabBar">
+(function(){
+ const g=id=>document.getElementById(id),bar=g('qbar'),r1=g('qr1'),r2=g('qr2');if(!bar||!r1||!r2)return;
+ const q=s=>bar.querySelector(s);
+ const I={shape:'<path d="M5 15 15 5M8 5h7v7"/>',box:'<path d="M10 2.5 17 6v8l-7 3.5L3 14V6zM3 6l7 3.5L17 6M10 9.5v8"/>',cone:'<path d="M8.5 3h3L15 16H5zM7 11h6M3 17h14"/>',
+  meas:'<path d="M2.5 13.5 13.5 2.5l4 4-11 11zM6 10l2 2M9 7l2 2"/>',scaf:'<path d="M3 3h14v14H3zM3 10h14M10 3v14"/>',img:'<path d="M3 4h14v12H3zM3.5 14.5 8 10.5l3 2.5 2-1.5 3.5 3"/>',
+  crane:'<path d="M4 17V6l7-3M4 6h10l-3-3M14 6v6M12.5 12h3v2h-3zM3 17h8"/>',cv:'<path d="M6 8l4 4 4-4"/>',trash:'<path d="M4 6h12M8 6V4h4v2M6 6l1 11h6l1-11"/>'};
+ const sv=(k,c)=>'<svg'+(c?' class="'+c+'"':'')+' viewBox="0 0 20 20" aria-hidden="true">'+I[k]+'</svg>';
+ const btn=(id,icon,label,title,cls)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className=cls||'qb';b.title=title||label;b.innerHTML=(icon?sv(icon):'')+'<span class="lb">'+label+'</span>';return b};
+ const hd=t=>{const d=document.createElement('div');d.className='mh';d.textContent=t;return d};
+ const tabs=[];
+ const tab=(id,icon,label,color,items)=>{const m=document.createElement('div');m.id='m_'+id;m.className='mn tabm';m.setAttribute('role','menu');m.hidden=true;
+  items.filter(Boolean).forEach(e=>{if(e.matches('button')){e.classList.add('mi');e.setAttribute('role','menuitem')}m.appendChild(e)});bar.appendChild(m);
+  const t=btn(id,icon,label);t.dataset.menu=m.id;t.setAttribute('aria-haspopup','menu');t.setAttribute('aria-expanded','false');t.insertAdjacentHTML('beforeend',sv('cv','cv'));
+  t.querySelector('svg').style.stroke=color;tabs.push({t,m});
+  m.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.dataset.menu)setTimeout(()=>window.closeMenu&&window.closeMenu(),0)});return t};
+ const proxy=(id,icon,label,target)=>{const b=btn(id,icon,label);b.onclick=()=>{const x=typeof target=='string'?document.querySelector(target):target();x&&x.click()};return b};
+ // 既存ボタン(機能はそのまま、置き場所だけ変える)
+ const pick=s=>{const e=q(s);if(e){e.classList.remove('mini');const l=e.querySelector('.lb');if(l&&s=='[data-w="ped"]')l.textContent='歩行者通路'}return e};
+ const cal=pick('[data-q="cal"]'),sel=pick('[data-q="sel"]'),meas=pick('[data-q="meas"]'),scaf=pick('[data-q="scaf"]'),cone=pick('[data-q="cone"]'),fence=pick('[data-q="fence"]');
+ meas.querySelector('.lb').textContent='2点間の距離を測定';
+ scaf.querySelector('.lb').textContent='建物外形を指定して自動割付';
+ cone.querySelector('.lb').textContent='カラーコーン';
+ const dim=pick('[data-g="dim"]');dim.querySelector('.lb').textContent='寸法線';
+ const poly=pick('[data-g="poly"]'),rect=pick('[data-g="rect"]');
+ // 図形描画
+ const t1=tab('tabDraw','shape','図形描画','#dc2626',[pick('[data-q="a-text"]'),pick('[data-q="a-arrow"]'),pick('[data-q="a-call"]'),pick('[data-q="a-cloud"]'),pick('[data-q="a-circle"]'),poly,rect,
+  document.createElement('hr'),proxy('qAnnClr','trash','注釈だけ全消去','#annClr')]);
+ // 仮設物① : 左パネルの一覧から選ぶ
+ const t2=btn('tabK1','box','仮設物①','車両・重機を左の一覧から選んで配置');t2.querySelector('svg').style.stroke='#d97706';
+ t2.onclick=()=>{const app=g('app');if(app.classList.contains('noside')){const b=q('[data-tg="side"]');b&&b.click()}
+  const d=document.querySelector('aside details.sec[data-k="pal"]');if(!d)return;d.open=true;d.scrollIntoView({block:'start'});window.scrollTo(0,0);d.classList.add('flash');setTimeout(()=>d.classList.remove('flash'),1200)};
+ // 仮設物② : コーン・仮囲い・ガードマン + 道路・通路
+ const palBtn=n=>()=>document.querySelector('#pal button[data-t="'+T.findIndex(t=>t[1]==n)+'"]');
+ const fts=[...document.querySelectorAll('#fenceBox [data-fb]')].map(o=>{const k=o.dataset.fb,n=(typeof FT!='undefined'&&FT[k]&&(FT[k].n||FT[k].name))||o.textContent.trim()||k;
+  const b=proxy('qft_'+k,null,'仮囲い：'+n,'#fenceBox [data-fb="'+k+'"]');b.dataset.ft=k;b.insertAdjacentHTML('afterbegin',fence.querySelector('svg').outerHTML);return b});
+ if(fts.length)fence.hidden=true;
+ const guard=proxy('qGuard','box','ガードマン',palBtn('guard'));
+ const arrow=pick('[data-menu="amenu"]');
+ const t3=tab('tabK2','cone','仮設物②','#ea580c',[cone,fence,...fts,guard,document.createElement('hr'),hd('道路・通路'),
+  pick('[data-w="ped"]'),pick('[data-w="veh"]'),pick('[data-w="ctr"]'),pick('[data-g="sig"]'),arrow]);
+ const t4=tab('tabMeas','meas','測定','#0891b2',[meas,proxy('qMeasClr','trash','測定をすべて消去','#measClr')]);
+ const set=btn('qScafSet','scaf','足場の設定・確定／取消');set.dataset.dd='scaf';
+ const t6=tab('tabScaf','scaf','足場','#7c3aed',[scaf,set]);
+ const img=btn('qImg','img','画像貼付');img.dataset.dd='img';img.querySelector('svg').style.stroke='#2563eb';
+ const cr=proxy('qCrane','crane','クレーン揚程図','#crOpen');cr.querySelector('svg').style.stroke='#ca8a04';
+ const grp=(...a)=>{const d=document.createElement('div');d.className='qg';d.append(...a);return d};
+ r2.textContent='';r2.append(grp(cal,sel),grp(t1,t2,t3,t4,dim,t6,img,cr));
+ // その他メニューの重複項目を除く / 使い方は右端へ
+ document.querySelectorAll('#xmenu [data-dd="scaf"],#xmenu [data-dd="img"],#xmenu [data-dd="cr"]').forEach(e=>e.remove());
+ const gd=g('qGuide');if(gd){const e=r1.querySelector('.qg.e')||r1;e.appendChild(gd)}
+ // 仮設物②の項目は一覧(左)では非表示
+ const pal=g('pal');if(pal){let safe=false;[...pal.children].forEach(c=>{if(c.tagName=='DIV')safe=c.textContent=='保安';if(safe)c.classList.add('g-safe')})}
+ // 選択中のツールがあるタブを強調
+ const sync=()=>{tabs.forEach(({t,m})=>{t.classList.toggle('on',!!m.querySelector('.qb.on:not([data-ft])'))});
+  const on=fence.classList.contains('on');fts.forEach(b=>b.classList.toggle('on',on&&S.ft==b.dataset.ft))};
+ // 画面幅に合わせて同じ並びのまま縮小(75%まで。それより狭い場合のみ折返し)
+ const fit=()=>{[r1,r2].forEach(r=>{r.classList.remove('wrap');r.style.zoom='';const w=r.clientWidth,need=r.scrollWidth;if(!w||need<=w+1)return;
+   const z=Math.floor(w/need*100)/100;r.style.zoom=Math.max(.75,z);if(z<.75)r.classList.add('wrap')})};
+ let raf=0;const later=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;sync();fit()})};
+ new MutationObserver(ms=>{if(ms.some(m=>m.target!==r1&&m.target!==r2))later()}).observe(bar,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class','hidden','style']});
+ window.addEventListener('resize',later);window.addEventListener('load',later);later();
+ try{mode()}catch(_){}
 })();
 </script>
 </body>
