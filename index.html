@@ -1794,10 +1794,11 @@ window.addEventListener('contextmenu',e=>{if((rp&&rp.m)||Date.now()-rpEnd<350){e
 const dz=document.createElement('div');dz.id='dz';
 dz.innerHTML='<div>ここにドロップして読込<br><small style="font-weight:400">PDF ／ JWW(自動でPDF化) ／ 画像 ／ 現場データ(JSON)</small></div>';document.body.appendChild(dz);
 const hasF=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
-window.addEventListener('dragenter',e=>{if(hasF(e))dz.style.display='flex'},true);
+const phOn=()=>{const p=document.getElementById('phm');return !!(p&&p.classList.contains('on'))};
+window.addEventListener('dragenter',e=>{if(phOn())return;if(hasF(e))dz.style.display='flex'},true);
 window.addEventListener('dragleave',e=>{if(hasF(e)&&!e.relatedTarget)dz.style.display='none'},true);
-window.addEventListener('dragover',e=>{if(!hasF(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy'},true);
-window.addEventListener('drop',e=>{if(!hasF(e))return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();dz.style.display='none';handleFiles([...e.dataTransfer.files],e)},true);
+window.addEventListener('dragover',e=>{if(phOn())return;if(!hasF(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy'},true);
+window.addEventListener('drop',e=>{if(phOn()){dz.style.display='none';return}if(!hasF(e))return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();dz.style.display='none';handleFiles([...e.dataTransfer.files],e)},true);
 window.addEventListener('dragend',()=>{dz.style.display='none'});
 async function loadPdfBuf(ab,name){
  if(!window.pdfjsLib){alert('PDF.jsを読み込めませんでした');return false}
@@ -4530,7 +4531,7 @@ function loadImg(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f
   const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
   const o={src:c.toDataURL('image/jpeg',.88),w:c.width,h:c.height};URL.revokeObjectURL(u);res(o)}catch(x){URL.revokeObjectURL(u);rej(x)}};
  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('load'))};im.src=u})}
-const isImgFile=f=>/^image\//.test(f.type)||/\.(jpe?g|png|gif|webp|bmp|avif)$/i.test(f.name);
+const isImgFile=f=>/^image\//.test(f.type)||/\.(jpe?g|jpe|jfif|png|gif|webp|bmp|avif)$/i.test(f.name);
 let placing=false;
 // pi/fi から順に写真を入れる。force=true なら最初の1枚は指定枠へ(既存写真は置換)、以降は空き枠へ。ページが足りなければ追加。
 async function placeImgs(files,pi,fi,force){
