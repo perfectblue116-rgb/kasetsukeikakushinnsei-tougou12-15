@@ -524,7 +524,7 @@ if(S.mode=='scaf'&&S.pts.length)h+=`<polyline points="${S.pts.map(p=>p.x+','+p.y
 if(S.mode=='cal'){const z=S.zoom||1,cr=7/z,cl=12/z,cw=1.3/z;h+=((S.calB=S.cal.length==2?S.cal[1]:(S.cal.length==1&&S.calHv?S.calHv:null))?`<line x1="${S.cal[0].x}" y1="${S.cal[0].y}" x2="${S.calB.x}" y2="${S.calB.y}" stroke="#e11d48" stroke-width="${cw}" stroke-dasharray="${5/z} ${3/z}" pointer-events="none"/>`:'')+S.cal.map(p=>`<g pointer-events="none"><circle cx="${p.x}" cy="${p.y}" r="${cr}" fill="none" stroke="#fff" stroke-width="${cw*2.6}"/><circle cx="${p.x}" cy="${p.y}" r="${cr}" fill="none" stroke="#e11d48" stroke-width="${cw}"/><path d="M${p.x-cl} ${p.y}H${p.x-cr*.35}M${p.x+cr*.35} ${p.y}H${p.x+cl}M${p.x} ${p.y-cl}V${p.y-cr*.35}M${p.x} ${p.y+cr*.35}V${p.y+cl}" stroke="#e11d48" stroke-width="${cw}"/></g>`).join('')}
 h+=ht+measSvg();sv.innerHTML=h;sumup()}
 function mode(){sv.classList.toggle('cross',S.mode!='sel');$('#scafBtn').classList.toggle('on',S.mode=='scaf');$('#calBtn').classList.toggle('on',S.mode=='cal');$('#measBtn').classList.toggle('on',S.mode=='meas');coneMode();fenceMode();window.wMode&&window.wMode();draw()}
-const pt=e=>{const r=sv.getBoundingClientRect(),p={x:(e.clientX-r.left)/r.width*S.W,y:(e.clientY-r.top)/r.height*S.H};return((S.mode=='scaf'||S.mode=='cal'||S.mode=='meas')&&!e.altKey&&typeof scafSnap=='function')?scafSnap(p):p};
+const pt=e=>{const r=sv.getBoundingClientRect(),p={x:(e.clientX-r.left)/r.width*S.W,y:(e.clientY-r.top)/r.height*S.H};if(S.mode=='scaf'&&window.scafPoint)return window.scafPoint(p,e);return((S.mode=='scaf'||S.mode=='cal'||S.mode=='meas')&&!e.altKey&&typeof scafSnap=='function')?scafSnap(p):p};
 sv.addEventListener('pointerdown',e=>{const p=pt(e);if(e.pointerType=='touch'&&e.isPrimary)S.ts.clear();if(e.pointerType=='touch'){if(S.ts.size){S.ts.add(e.pointerId);S.drag=null;S.lpOn=0;clearTimeout(S.lpT);if(S.mode=='scaf'&&Date.now()-(S.la||0)<700){S.pts.pop();draw()}if(S.mode=='cone'&&Date.now()-(S.la||0)<700)coneUndo();if(S.mode=='fence'&&Date.now()-(S.la||0)<700)fenceUndo();if(window.wAbort)window.wAbort();return}S.ts.add(e.pointerId)}
 if(S.mode=='scaf'){if(S.pts.length>=3&&Math.hypot(p.x-S.pts[0].x,p.y-S.pts[0].y)<9){fin();return}S.pts.push(p);S.la=Date.now();draw();return}
 if(S.mode=='fence'){if(e.pointerType=='mouse'&&e.button!=0)return;fencePt(e,p);if(e.pointerType!='mouse'){clearTimeout(S.lpT);S.lpOn=1;S.lp0={x:e.clientX,y:e.clientY};S.lpT=setTimeout(()=>{if(S.lpOn&&S.mode=='fence'){S.lpOn=0;if(navigator.vibrate)navigator.vibrate(20);fenceEnd()}},650)}return}
@@ -2560,7 +2560,7 @@ function scafSnap(p,raw){
  let last=null;
  sv.addEventListener('pointermove',e=>{
   if(S.mode!=='scaf'&&S.mode!=='cal'&&S.mode!=='meas'){if(S.snapP){S.snapP=null;draw()}return}
-  const r=sv.getBoundingClientRect(),p={x:(e.clientX-r.left)/r.width*S.W,y:(e.clientY-r.top)/r.height*S.H},q=e.altKey?p:scafSnap(p),hit=q!==p;
+  const r=sv.getBoundingClientRect(),p={x:(e.clientX-r.left)/r.width*S.W,y:(e.clientY-r.top)/r.height*S.H},q=(S.mode==='scaf'&&window.scafPoint)?window.scafPoint(p,e):(e.altKey?p:scafSnap(p)),hit=q!==p&&(q.x!==p.x||q.y!==p.y);
   const np=hit?{x:q.x,y:q.y}:null;
    if(S.mode==='cal'){if(S.cal.length===1){S.calHv={x:q.x,y:q.y};draw()}else S.calHv=null}
   if((np&&(!last||Math.hypot(np.x-last.x,np.y-last.y)>1e-6))||(!np&&last)){S.snapP=np;last=np;draw()}});
@@ -3125,6 +3125,26 @@ function erase(Z){if(Z.length<4)return;let n=0;const res=[];
  for(const it of S.items){if(it.k!='w'){res.push(it);continue}const P=it.pts.map(p=>({x:p.x+it.x,y:p.y+it.y})),r=cutLine(P,Z);if(!r.cut){res.push(it);continue}n++;
   r.out.filter(c=>c.reduce((s,p,i)=>i?s+Math.hypot(p.x-c[i-1].x,p.y-c[i-1].y):0,0)>2).forEach((c,i)=>{const o=i?JSON.parse(JSON.stringify(it)):it;if(i){o.id=S.uid++;o.txt='';o.tOn=false}o.x=0;o.y=0;o.tp=null;o.pts=c;res.push(o)})}
  S.items=res;if(!S.items.some(i=>i.id==S.sel))S.sel=null;draw();props();toast(n?'線を切りました('+n+'本)':'囲んだ範囲に線がありません');setTimeout(ui,1400)}
+// ---- 足場の外形ポイントの吸着: 最初の点 > 図面の線(JWW/PDF)・描いた図形の近い方 > 画像の線の交点。Altで解除
+window.scafPoint=function(p,e){if(e&&e.altKey)return p;
+ const touch=e&&e.pointerType=='touch',f=S.pts&&S.pts.length>=3&&S.pts[0];
+ if(f&&Math.hypot(p.x-f.x,p.y-f.y)<(touch?18:9)/z())return{x:f.x,y:f.y};
+ const c=[],keep=G.sn,px0=SNAP_PX;
+ try{if(touch)SNAP_PX=22;const q=scafSnap(p);if(q.x!==p.x||q.y!==p.y)c.push(q)}catch(_){}finally{SNAP_PX=px0}
+ try{const q=snapG0(p,e);if(G.sn)c.push({x:q.x,y:q.y})}catch(_){}
+ G.sn=keep;
+ if(!c.length)try{const q=rasterSnap(p,touch?22:16);if(q)c.push(q)}catch(_){}
+ c.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));
+ return c[0]?{x:c[0].x,y:c[0].y}:p};
+// ---- iPad(指・ペン): 押したまま動かすと直前の点を微調整し、離すと確定
+(function(){let id=null;
+ sv.addEventListener('pointerdown',e=>{if(e.pointerType=='touch'&&!e.isPrimary){id=null;return}
+  id=(S.mode=='scaf'&&e.pointerType!='mouse'&&S.pts.length)?e.pointerId:null;if(id!=null){S.snapP=S.pts[S.pts.length-1];draw()}});
+ sv.addEventListener('pointermove',e=>{if(e.pointerId!==id||S.mode!='scaf'||!S.pts.length)return;const q=pt(e);S.pts[S.pts.length-1]=q;S.snapP=q;draw()});
+ const end=e=>{if(e.pointerId!==id)return;id=null;S.snapP=null;if(S.mode!='scaf')return;const n=S.pts.length,a=S.pts[0],b=S.pts[n-1];
+  if(e.type=='pointerup'&&n>3&&Math.hypot(a.x-b.x,a.y-b.y)<.5){S.pts.pop();fin()}else draw()};
+ sv.addEventListener('pointerup',end);sv.addEventListener('pointercancel',end)})();
+document.getElementById('scafBtn').addEventListener('click',()=>{try{pdfSnapGet()}catch(_){}});
 // ---- 線の交点への吸着(多角形・四角形の頂点)。Altキー押下中は吸着しない
 function snapG(p,e,ex){const r0=snapG0(p,e,ex);if(G.sn||G.alt||(e&&e.altKey)){snapBadge(G.sn?'図形':'Alt:吸着オフ');return r0}
  let st='';
