@@ -4426,13 +4426,18 @@ const css=`#phm{display:none;position:fixed;inset:0;z-index:12;background:var(--
 #phbar button,#phbar2 button,#phbar label,#phbar2 label,#phbar b,#phbar2 b,#phbar2 select,#phbar2 .small{font-weight:700}
 #phbar{position:relative;padding-right:96px}#phbar #phx{position:absolute;right:10px;top:6px}
 #phmain.dz{outline:4px dashed #2563eb;outline-offset:-6px}
+#phbar input,#phbar2 input,#phbar select,#phbar2 select,#phbar2 textarea,#phbar2 option,#phpn{font-weight:700;color:#111827}
+#phbar input::placeholder,#phbar2 input::placeholder,#phbar2 textarea::placeholder{font-weight:700;color:#4b5563;opacity:1}
+#phbar button,#phbar2 button{color:#111827}#phbar button.on{color:#1d4ed8;background:#dbeafe}
+#phbar button:disabled,#phbar2 button:disabled,#phbar input:disabled{color:#6b7280;opacity:1}
+#phhint{font-weight:700;color:#5b3a0a}
 #phhint{font-size:12px;padding:3px 10px;background:#fff7d6;color:#78350f}
 #phpn{font-weight:700;min-width:54px;text-align:center}
 #phpr{display:none}
 @media print{body.phprt>*:not(#phm){display:none!important}body.phprt #phm{position:static;display:block!important}body.phprt #phbar,body.phprt #phbar2,body.phprt #phhint{display:none!important}body.phprt #phmain{padding:0;background:#fff;overflow:visible;display:block}body.phprt #phsv{display:none!important}body.phprt #phpr{display:block}body.phprt #phpr svg{display:block;width:210mm;height:297mm;page-break-after:always;break-after:page}body.phprt #phpr svg:last-child{page-break-after:auto;break-after:auto}}`;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 const m=document.createElement('div');m.id='phm';
-m.innerHTML=`<div id="phbar"><b>📷 現況写真</b>
+m.innerHTML=`<div id="phdrag" style="display:none" title="ここをドラッグしてウィンドウを移動"></div><div id="phbar"><b>📷 現況写真</b>
 <button data-t="sel" class="on">選択/移動</button><button data-t="poly">▱ 多角形塗り</button><button data-t="dim">↔ 寸法</button><button data-t="text">T 文字</button><button data-t="vadd" title="選択中の多角形の辺をタップ→その位置に折れ点を追加">＋折れ点追加</button><button data-t="vdel" title="選択中の多角形の折れ点をタップ→削除">－折れ点削除</button>
 <label title="描いたあとも同じツールのまま続けて作図"><input type="checkbox" id="phlock">連続作図</label>
 <label>色 <input type="color" id="phcol" value="#ef4444"></label>
@@ -4862,6 +4867,7 @@ html body #qbar #qr1 .qg.r{margin-left:auto}
  html body #qbar #qr1{padding-right:max(8px,min(548px,63vw),calc(100vw - env(titlebar-area-x,0px) - env(titlebar-area-width,100vw)));min-height:32px}
  html body #qbar #qr1 .qg.r{margin-left:0}
  html body #rdm,html body #phm,html body #crm,html body #modal{padding-top:max(34px,env(titlebar-area-height,0px))}
+ html body #phdrag{display:block!important;position:absolute;left:0;right:0;top:0;height:max(34px,env(titlebar-area-height,0px));-webkit-app-region:drag;app-region:drag;z-index:1}
  html body #bpm,html body #guide{padding-top:max(40px,env(titlebar-area-height,0px))}
 }
 @media(max-width:760px){
