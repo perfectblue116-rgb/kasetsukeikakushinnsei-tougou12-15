@@ -195,11 +195,11 @@ setInterval(chk,300000);document.addEventListener('visibilitychange',()=>{if(!do
 <div class="row"><button id="fenceOk">確定</button><button id="fenceUndo">1点戻す</button></div><div id="fenceInfo" style="color:var(--ac)"></div><details class="hp"><summary>仮囲いの使い方</summary><div class="small">・オレンジネット:●＠2000(既定)の間を破線。<br>・単管メッシュ:波線のみ(1本線)に●＠1800(既定)。<br>・プラゲート:端部と●＠1500(既定)の間を破線。<br>・アドフラット(鋼板):端部・折れ点と●＠2000(既定)の間を長めの破線。<br>・ピッチ・色はここで次に描く分の既定値を変更(選択中の同種仮囲いにも反映)。個別の変更は図面で仮囲いを選択→右上の窓で。<br>・種別名は10mに1か所自動表示、ドラッグで自由に移動できます。<br>・●の数は描画中・選択時・下の「集計」に表示。</div></details></div>
 </div></details>
 <details class="sec" data-k="scaf"><summary>③ 外部足場(自動レイアウト)</summary><div class="sb">
-<div class="row">離隔<input id="sgap" type="number" step="0.05" value="0.3">m 幅<select id="swid"><option value="0.61">610</option><option value="0.914" selected>914</option><option value="1.219">1219</option></select>mm</div>
+<div class="row">離隔<input id="sgap" type="number" step="0.05" value="0.3">m 幅<select id="swid"><option value="0.6">W600</option><option value="0.9" selected>W900</option><option value="1.2">W1200</option></select></div>
 <div class="row">段高<input id="slift" type="number" step="0.1" value="1.8">m 高さ<input id="sh" type="number" step="0.5" value="10">m</div>
-<div class="row">布材(mm)<input id="ssp" value="1829,1524,1219,914,610,360,305,153" style="width:100%"></div>
+<div class="row">布材(mm)<input id="ssp" value="1829,1524,1219,914,610,457" style="width:100%"></div>
 <div class="row"><button id="scafBtn">建物外形をクリックで指定</button><button id="scafOk">確定</button><button id="scafNg">取消</button></div>
-<details class="hp"><summary>使い方・説明</summary><div class="small">建物の角を順にクリック→最初の点(オレンジの輪)をクリック、または「確定」/ダブルクリックで自動割付。布材はアルインコ公式のアルバトロス布材(JR1829〜JR153)で、各辺は100mm以内の端数を均等に吸収して角に納めます(重なりなし)。大きな端数は赤字で表示します。</div></details>
+<details class="hp"><summary>使い方・説明</summary><div class="small">建物の角を順にクリック→最初の点(オレンジの輪)をクリック、または「確定」/ダブルクリックで自動割付。布材はアルインコ公式のアルバトロス布材(JR1829〜JR457)で、各辺は100mm以内の端数を均等に吸収して角に納めます(重なりなし)。大きな端数は赤字で表示します。</div></details>
 
 </div></details>
 <details class="sec" data-k="img"><summary>④ 画像の貼り付け</summary><div class="sb">
@@ -399,7 +399,8 @@ function fitA(L,sp){if(sp.some(v=>!ASP.includes(v)))return fit(L,sp);const n=Mat
  let best=null;for(let k=Math.max(3,K0-1);k<=K0+2;k++){if(b[k]>=1e9)continue;const r=[];for(let q=k;q>0;q-=U[c[q]])r.push(c[q]);const rem=n-r.reduce((a,v)=>a+v,0),ar=Math.abs(rem);if(!best||ar<best.ar-30||(Math.abs(ar-best.ar)<=30&&b[k]<best.cs-1e-9))best={r,rem,ar,cs:b[k]}}
  return FC[key]=best?{spans:best.r.sort((a,b)=>b-a),rem:best.rem}:{spans:[],rem:n}}
 const egap=(it,i)=>{const m=String(it.eg||'').split(/[,、]/).map(t=>t.split(/[:：]/)).find(t=>+t[0]==i+1);return m&&m[1]!==''&&+m[1]>=0?+m[1]/1000:it.gap};
-function lay(it){const P=it.pts,n=P.length,w=it.wid/S.mpp,O=offs(P,i=>(egap(it,i)+it.wid)/S.mpp),I=offs(P,i=>egap(it,i)/S.mpp),E=[],hist={},adj=[];let tot=0,bad=0;
+const spOf=sp=>String(sp)==='1829,1524,1219,914,610,360,305,153'?ASP:sp;
+function lay(it){const SPL=spOf(it.sp);const P=it.pts,n=P.length,w=it.wid/S.mpp,O=offs(P,i=>(egap(it,i)+it.wid)/S.mpp),I=offs(P,i=>egap(it,i)/S.mpp),E=[],hist={},adj=[];let tot=0,bad=0;
  const len=i=>Math.hypot(P[(i+1)%n].x-P[i%n].x,P[(i+1)%n].y-P[i%n].y),add=v=>{const k=Math.round(v);if(k>=1){hist[k]=(hist[k]||0)+1;tot++}};
  for(let i=0;i<n;i++){const a=O[i],b=O[(i+1)%n],pa=P[i],pb=P[(i+1)%n],dx=b.x-a.x,dy=b.y-a.y,Lp=Math.hypot(dx,dy),ok=Lp>1e-6&&dx*(pb.x-pa.x)+dy*(pb.y-pa.y)>0;
   const u={x:dx/(Lp||1),y:dy/(Lp||1)},e={a,b,n:a.n,u,Lp,L:ok?Lp*S.mpp:0,sp:[],pos:[],rem:0,ts:0,te:0};E.push(e);if(!ok){e.bad=1;bad++;continue}
@@ -409,7 +410,7 @@ function lay(it){const P=it.pts,n=P.length,w=it.wid/S.mpp,O=offs(P,i=>(egap(it,i
   if(te<Lp-q&&(Lw>Lx+q||(Math.abs(Lw-Lx)<=q&&((i+1)%n)%2==1)))te=Lp;
   if(te<ts)ts=te=(ts+te)/2;
   let c0=ts===0&&Math.abs(ti-w)*S.mpp<.05?ti:0,c1=te===Lp&&Math.abs(to-w)*S.mpp<.05?to:0;if((te-ts-c0-c1)*S.mpp<.153)c0=c1=0;
-  const cs=it.sp.reduce((m,v)=>Math.abs(v-it.wid*1000)<Math.abs(m-it.wid*1000)?v:m),f=fitA((te-ts-c0-c1)*S.mpp,it.sp),sum=f.spans.reduce((x,v)=>x+v,0)||1,pos=[ts];
+  const cs=SPL.reduce((m,v)=>Math.abs(v-it.wid*1000)<Math.abs(m-it.wid*1000)?v:m),f=fitA((te-ts-c0-c1)*S.mpp,SPL),sum=f.spans.reduce((x,v)=>x+v,0)||1,pos=[ts];
   if(c0)pos.push(ts+c0);let acc=0;f.spans.forEach(v=>{acc+=v;pos.push(ts+c0+(te-ts-c0-c1)*acc/sum)});if(c1)pos.push(te);
   Object.assign(e,{ts,te,pos,lo:ti,hi,rem:f.rem,sp:[...(c0?[cs]:[]),...f.spans,...(c1?[cs]:[])]});
   e.sp.forEach(add);add(ts*S.mpp*1000);add((Lp-te)*S.mpp*1000);if(f.rem>=1)adj.push([i+1,Math.round(f.rem)])}
