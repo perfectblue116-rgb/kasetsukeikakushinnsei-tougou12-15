@@ -33,7 +33,7 @@ button{cursor:pointer}button:hover{background:var(--ac2)}button.on{background:va
 #stage{position:relative;margin:16px;background:#fff;box-shadow:0 2px 10px #0006}
 #cv,#sv{position:absolute;left:0;top:0;width:100%;height:100%}
 #cv2{position:absolute;pointer-events:none;display:none}
-#sv{touch-action:none}#sv.cross{cursor:crosshair}.it{cursor:move}
+#sv{touch-action:none}#sv.cross{cursor:crosshair}.it{cursor:move}#sv.cross.aim,#sv.cross.aim .it{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2725%27%20height%3D%2725%27%3E%3Cpath%20d%3D%27M0%2012.5H8M17%2012.5H25M12.5%200V8M12.5%2017V25%27%20stroke%3D%27white%27%20stroke-width%3D%273%27/%3E%3Cpath%20d%3D%27M0%2012.5H8M17%2012.5H25M12.5%200V8M12.5%2017V25%27%20stroke%3D%27black%27%20stroke-width%3D%271%27/%3E%3C/svg%3E") 12 12,crosshair}
 .small{color:var(--mu);font-size:11px}
 #pbox{display:none;position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top,0px));width:250px;max-height:70vh;overflow:auto;z-index:5;background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:8px;box-shadow:0 4px 14px #0004}
 #modal{display:none;position:fixed;inset:0;background:#000b;z-index:9;overflow:auto;padding:20px;text-align:center;color:#fff}
@@ -269,11 +269,11 @@ window.__svgImg=function(x0){
 const $=s=>document.querySelector(s),PT=0.000352778;
 // 寸法は目安(m)。選択後に個別編集可。o=[アウトリガ張出 長さ,幅]
 const T=[
-['仮設建物','toilet','仮設トイレ',1.92,0.89,'#8ecae6'],
-['仮設建物','of3','事務所3坪 平屋',4.96,2.29,'#ffd166'],
-['仮設建物','of4','事務所4坪 平屋',5.72,2.27,'#ffc233'],
-['仮設建物','of2f','事務所 4坪2階建',5.6,3.75,'#f4a261'],
-['仮設建物','kyu','休憩所 4坪平屋',5.41,2.44,'#b7e4c7'],
+['仮設施設','toilet','仮設トイレ',1.92,0.89,'#8ecae6'],
+['仮設施設','of3','事務所3坪 平屋',4.96,2.29,'#ffd166'],
+['仮設施設','of4','事務所4坪 平屋',5.72,2.27,'#ffc233'],
+['仮設施設','of2f','事務所 4坪2階建',5.6,3.75,'#f4a261'],
+['仮設施設','kyu','休憩所 4坪平屋',5.41,2.44,'#b7e4c7'],
 ['産廃コンテナ','c2','コンテナ 2㎥',1.6,1.2,'#a8dadc'],
 ['産廃コンテナ','c4','コンテナ 4㎥',2.3,1.6,'#74c0c8'],
 ['産廃コンテナ','c8','コンテナ 8㎥',3.3,1.8,'#4aa3b0'],
@@ -510,6 +510,8 @@ case'b2':return R(0,0,1,1,c,1)+Ln(0,.5,.8,.5,'#0006',.8)+R(.8,0,.2,1,'#0003',0,'
 case'tl':return R(0,0,1,1,c,1)+Ln(.1,.1,.9,.9,'#0004')+Ln(.9,.1,.1,.9,'#0004')+R(.4,.9,.2,.1,'#7a4b1f',0,'none');
 case'ct':{let r='';for(let k=1;k<9;k++)r+=Ln(k/9,.08,k/9,.92);return R(0,0,1,1,c,1)+R(.04,.08,.92,.84,'#0003',0,'none')+r}
 }return R(0,0,1,1,c)}
+// 照準マーク: 中心(半径5px)は何も描かないので、図面の線の交点がそのまま見える。大きさは拡大率に関係なく画面上で一定
+function aimMark(p,c){const z=S.zoom||1,a=5/z,b=13/z,x=p.x,y=p.y;return `<path pointer-events="none" fill="none" stroke="${c}" stroke-width="${1.4/z}" d="M${x-b} ${y}H${x-a}M${x+a} ${y}H${x+b}M${x} ${y-b}V${y-a}M${x} ${y+a}V${y+b}"/>`}
 // ---- 描画
 function draw(sel=true){let h='',hc='',hb='',hf='',ht='',htr='',hn='',hfe='',hw='',hwa='';const m=S.mpp;
 for(const it of S.items){const on=sel&&it.id==S.sel;
@@ -519,11 +521,12 @@ if(it.k=='s'){h+=`<g class="it" data-id="${it.id}" transform="translate(${it.x} 
 if(it.k=='f'){hfe+=fenceSvg(it,on);if(on)ht+=fenceHdl(it);continue}if(it.k=='g'){hw+=window.gSvg(it,on);if(on)ht+=window.gHdl(it);continue}if(it.k=='w'){if(it.m&&it.m!='none')hwa+=window.wSvg(it,on);else hw+=window.wSvg(it,on);if(on)ht+=window.wHdl(it);continue}if(it.t=='cone'){hc+=coneSvg(it,on);continue}if(it.tr&&it.tr.pts.length){htr+=trkSvg(it);if(on)ht+=trkHdl(it)}const w=it.l/m,hh=it.w/m;let o='';
 if(it.o){const ow=it.o[0]/m,oh=it.o[1]/m;o=`<rect x="${-ow/2}" y="${-oh/2}" width="${ow}" height="${oh}" fill="none" stroke="${it.c}" stroke-dasharray="4 2" stroke-width="1"/>`}
 if(on)ht+=objHdl(it,w,hh);h+=`<g class="it" data-id="${it.id}" transform="translate(${it.x} ${it.y}) rotate(${it.a})">${SYM[it.t]?`<rect x="${-w/2}" y="${-hh/2}" width="${w}" height="${hh}" fill="transparent"/>`:''}${o}${SYM[it.t]?symSvg(it,w,hh,on):'<g transform="scale(-1 1)">'+((it.lc||(it.lw&&it.lw!=1))?lineOv(shape(it,w,hh,on),it.lc,it.lw,on):shape(it,w,hh,on))+'</g>'}${objLab(it,on,hh)}${radSvg(it,on)}${on?rotH(it,hh):''}</g>`}
-h=hb+hwa+htr+h+hf+hfe+coneLines()+hc+conePrev(sel)+fencePrev(sel)+hw+hn+(window.wPrev?window.wPrev(sel):'');if((S.mode=='scaf'||S.mode=='cal'||S.mode=='meas')&&S.snapP)h+=`<g pointer-events="none"><circle cx="${S.snapP.x}" cy="${S.snapP.y}" r="6" fill="rgba(22,163,74,.18)" stroke="#16a34a" stroke-width="1.4"/><path d="M${S.snapP.x-9} ${S.snapP.y}H${S.snapP.x+9}M${S.snapP.x} ${S.snapP.y-9}V${S.snapP.y+9}" stroke="#16a34a" stroke-width="1"/></g>`;
-if(S.mode=='scaf'&&S.pts.length)h+=`<polyline points="${S.pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="#f59e0b" stroke-width="1.5"/>`+S.pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="2.5" fill="#f59e0b"/>`).join('')+(S.pts.length>=3?`<circle cx="${S.pts[0].x}" cy="${S.pts[0].y}" r="9" fill="none" stroke="#f59e0b" stroke-dasharray="2 2"/>`:'');
-if(S.mode=='cal'){const z=S.zoom||1,cr=7/z,cl=12/z,cw=1.3/z;h+=((S.calB=S.cal.length==2?S.cal[1]:(S.cal.length==1&&S.calHv?S.calHv:null))?`<line x1="${S.cal[0].x}" y1="${S.cal[0].y}" x2="${S.calB.x}" y2="${S.calB.y}" stroke="#e11d48" stroke-width="${cw}" stroke-dasharray="${5/z} ${3/z}" pointer-events="none"/>`:'')+S.cal.map(p=>`<g pointer-events="none"><circle cx="${p.x}" cy="${p.y}" r="${cr}" fill="none" stroke="#fff" stroke-width="${cw*2.6}"/><circle cx="${p.x}" cy="${p.y}" r="${cr}" fill="none" stroke="#e11d48" stroke-width="${cw}"/><path d="M${p.x-cl} ${p.y}H${p.x-cr*.35}M${p.x+cr*.35} ${p.y}H${p.x+cl}M${p.x} ${p.y-cl}V${p.y-cr*.35}M${p.x} ${p.y+cr*.35}V${p.y+cl}" stroke="#e11d48" stroke-width="${cw}"/></g>`).join('')}
+h=hb+hwa+htr+h+hf+hfe+coneLines()+hc+conePrev(sel)+fencePrev(sel)+hw+hn+(window.wPrev?window.wPrev(sel):'');if((S.mode=='scaf'||S.mode=='cal'||S.mode=='meas')&&S.snapP)h+=aimMark(S.snapP,'#16a34a');if(S.mode=='scaf'&&S.pts.length)h+=`<polyline points="${S.pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="#f59e0b" stroke-width="1.5"/>`+S.pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="2.5" fill="#f59e0b"/>`).join('')+(S.pts.length>=3?`<circle cx="${S.pts[0].x}" cy="${S.pts[0].y}" r="9" fill="none" stroke="#f59e0b" stroke-dasharray="2 2"/>`:'');
+if(S.mode=='cal'){const z=S.zoom||1;S.calB=S.cal.length==2?S.cal[1]:(S.cal.length==1&&S.calHv?S.calHv:null);
+if(S.calB){const A=S.cal[0],B=S.calB,d=Math.hypot(B.x-A.x,B.y-A.y),g=5/z;if(d>g*2){const ux=(B.x-A.x)/d*g,uy=(B.y-A.y)/d*g;h+=`<line x1="${A.x+ux}" y1="${A.y+uy}" x2="${B.x-ux}" y2="${B.y-uy}" stroke="#e11d48" stroke-width="${1/z}" stroke-dasharray="${5/z} ${3/z}" pointer-events="none"/>`}}
+h+=S.cal.map(p=>aimMark(p,'#e11d48')).join('')}
 h+=ht+measSvg();sv.innerHTML=h;sumup()}
-function mode(){sv.classList.toggle('cross',S.mode!='sel');$('#scafBtn').classList.toggle('on',S.mode=='scaf');$('#calBtn').classList.toggle('on',S.mode=='cal');$('#measBtn').classList.toggle('on',S.mode=='meas');coneMode();fenceMode();window.wMode&&window.wMode();draw()}
+function mode(){sv.classList.toggle('cross',S.mode!='sel');sv.classList.toggle('aim',S.mode=='cal'||S.mode=='meas');$('#scafBtn').classList.toggle('on',S.mode=='scaf');$('#calBtn').classList.toggle('on',S.mode=='cal');$('#measBtn').classList.toggle('on',S.mode=='meas');coneMode();fenceMode();window.wMode&&window.wMode();draw()}
 const pt=e=>{const r=sv.getBoundingClientRect(),p={x:(e.clientX-r.left)/r.width*S.W,y:(e.clientY-r.top)/r.height*S.H};if(S.mode=='scaf'&&window.scafPoint)return window.scafPoint(p,e);return((S.mode=='scaf'||S.mode=='cal'||S.mode=='meas')&&!e.altKey&&typeof scafSnap=='function')?scafSnap(p):p};
 sv.addEventListener('pointerdown',e=>{const p=pt(e);if(e.pointerType=='touch'&&e.isPrimary)S.ts.clear();if(e.pointerType=='touch'){if(S.ts.size){S.ts.add(e.pointerId);S.drag=null;S.lpOn=0;clearTimeout(S.lpT);if(S.mode=='scaf'&&Date.now()-(S.la||0)<700){S.pts.pop();draw()}if(S.mode=='cone'&&Date.now()-(S.la||0)<700)coneUndo();if(S.mode=='fence'&&Date.now()-(S.la||0)<700)fenceUndo();if(window.wAbort)window.wAbort();return}S.ts.add(e.pointerId)}
 if(S.mode=='scaf'){if(S.pts.length>=3&&Math.hypot(p.x-S.pts[0].x,p.y-S.pts[0].y)<9){fin();return}S.pts.push(p);S.la=Date.now();draw();return}
@@ -2760,7 +2763,7 @@ aside,aside *,#pbox,#pbox *,#ddm,#ddm *,#conePitchPop,#conePitchPop *,.mn,.mn *,
  <!-- ================= 仮設物 ================= -->
  <div class="gp" data-gp="obj"><div class="gs">
   <ul class="gl">
-   <li>上部の<b>「仮設物」</b>(または左パネル②)から、車両・重機・仮設建物・コンテナ等を押す → 図面の中央に配置されます。</li>
+   <li>上部の<b>「仮設物」</b>(または左パネル②)から、車両・重機・仮設施設・コンテナ等を押す → 図面の中央に配置されます。</li>
    <li>ドラッグで移動、<b class="og">オレンジの●</b>で回転、○で大きさ変更(車両は校正した縮尺で実寸表示)。</li>
    <li>選択すると右側に<b>書式</b>が出ます:線の太さ・線の色・<b>塗りつぶし</b>(あり/色/透過)。</li>
    <li>名前の文字はドラッグで移動、横の□で文字サイズ変更。</li>
@@ -6097,6 +6100,126 @@ window.scafBridge={
  // 上部の「足場」タブにも追加
  const qs=document.getElementById('qScafSet');
  if(qs){const b=mk();b.className='qb';b.style.cssText='width:auto;padding:0 10px;font-weight:700;color:#7c3aed;white-space:nowrap';qs.after(b)}
+})();
+</script>
+<script id="aimRedraw">
+(function(){const z0=zoom;zoom=function(){z0.apply(this,arguments);if(S.mode=='cal'||S.snapP)draw()}})();
+</script>
+<script id="figLib">
+// ===== 仮設施設の図形ライブラリ(組込み図形+PDF/JWWからの追加登録) =====
+(function(){
+ const BUILTIN=[{"id": "bi_wc_big", "name": "仮設トイレ(大便器)", "w": 76.92, "h": 35.28, "L": 1.887, "W": 0.866, "d": "M76.92 33.24L76.92 2.04M76.92 2.04C76.92 0.9 75.96 0 74.88 0M18.42 0L74.88 0M18.42 0L18.42 0C17.28 0 16.38 0.9 16.38 2.04M16.38 33.24L16.38 2.04M16.38 33.24L16.38 33.24C16.38 34.32 17.28 35.28 18.42 35.28L18.42 35.28M18.42 35.22L74.88 35.22M74.88 35.28C75.96 35.28 76.92 34.32 76.92 33.24L76.92 33.24M68.64 35.22L68.64 0M17.82 33.48L17.82 29.16M17.82 29.16L19.56 29.16M19.56 33.48L19.56 29.16M17.76 33.42C17.94 33.78 18.3 34.08 18.72 34.08C19.08 34.08 19.5 33.78 19.62 33.42M24.3 0.54L23.04 1.74M24.3 6.48L20.28 4.08M20.28 4.08L20.28 1.56M20.28 1.56L21.66 0M24.3 34.74L23.04 33.48M23.04 33.48L23.04 1.74M24.3 28.74L20.28 31.14M20.28 33.66L20.28 31.14M20.28 33.66L21.66 35.22M24.3 6.66L24.3 0M24.3 6.72C23.64 10.26 23.34 13.86 23.34 17.64C23.34 21.36 23.64 25.02 24.3 28.56M24.3 35.22L24.3 28.62M67.68 35.22L67.68 0M26.76 1.02L67.68 1.02M26.76 34.2L67.68 34.2M64.32 4.86L67.68 4.86M64.32 10.92L64.32 4.86M64.32 10.92L67.68 10.92M76.32 8.94C76.32 8.94 76.32 8.94 76.32 8.88C76.32 6.9 74.7 5.34 72.72 5.34C70.74 5.34 69.18 6.9 69.18 8.88C69.18 8.94 69.18 8.94 69.18 8.94M69.18 8.94C69.18 10.86 70.74 12.48 72.72 12.48C74.7 12.48 76.26 10.86 76.32 8.94M73.74 8.94C73.74 8.88 73.74 8.88 73.74 8.88C73.74 8.34 73.26 7.92 72.72 7.92C72.18 7.92 71.76 8.34 71.76 8.88C71.76 8.88 71.76 8.88 71.76 8.94M71.76 8.94C71.76 9.42 72.18 9.9 72.72 9.9C73.26 9.9 73.68 9.42 73.74 8.94M76.32 27.3C76.32 27.3 76.32 27.3 76.32 27.24C76.32 25.92 75.18 24.84 73.86 24.84C72.54 24.84 71.46 25.92 71.46 27.24C71.46 27.3 71.46 27.3 71.46 27.3M71.46 27.3C71.46 28.62 72.54 29.7 73.86 29.7C75.18 29.7 76.26 28.62 76.32 27.3M76.86 22.8C75.96 21.96 74.88 21.3 73.74 20.82M73.8 20.88L73.8 14.4M73.74 14.34C74.88 13.86 75.96 13.2 76.86 12.36M50.52 16.62C49.98 15.12 48.78 13.98 47.28 13.5M50.52 18.6L50.52 16.68M47.28 21.66C48.78 21.18 49.98 20.04 50.52 18.54M43.68 13.56C42.18 14.04 41.04 15.18 40.5 16.68M40.5 18.54L40.5 16.68M40.5 18.54C41.04 20.04 42.18 21.18 43.68 21.66M56.28 23.4C58.62 23.16 60.48 21.36 60.84 19.08M43.74 23.46L56.28 23.46M42 22.92C42.54 23.22 43.14 23.4 43.8 23.4L43.8 23.4M39.06 21.06C40.02 21.78 40.98 22.38 42 22.92M37.08 17.64C37.08 17.58 37.08 17.58 37.08 17.7C37.08 19.08 37.8 20.4 39 21.12M39 14.04C37.8 14.76 37.08 16.08 37.08 17.52C37.08 17.58 37.08 17.58 37.08 17.58M42 12.24C40.98 12.78 40.02 13.38 39.06 14.1M43.8 11.82L43.8 11.82C43.14 11.82 42.54 11.94 42 12.24M43.74 11.82L56.28 11.82M60.84 16.08C60.48 13.8 58.62 12 56.28 11.76M60.9 19.14L60.9 16.08M59.46 16.44C59.46 15.06 58.5 13.86 57.18 13.5M43.68 13.56L57.18 13.56M43.68 13.56L43.68 13.56C43.2 13.56 42.78 13.62 42.36 13.74M42.36 13.68C41.7 13.92 41.04 14.16 40.32 14.46M40.32 14.52C39.54 14.94 38.94 15.54 38.46 16.26M38.46 16.26C38.28 16.56 38.22 16.92 38.22 17.28M38.22 17.94L38.22 17.28M38.22 17.94L38.22 17.94C38.22 18.24 38.28 18.6 38.46 18.9M38.46 18.96C38.94 19.68 39.54 20.28 40.32 20.7M40.32 20.7C41.04 21 41.7 21.24 42.36 21.48M42.36 21.42C42.78 21.54 43.2 21.66 43.68 21.66L43.68 21.66M43.68 21.72L57.18 21.72M57.18 21.66C58.5 21.3 59.46 20.1 59.46 18.78L59.46 18.78M59.46 18.84L59.46 16.38M26.76 35.22L26.76 29.46M25.86 29.46L26.76 29.46M25.86 29.46L25.86 5.76M25.86 5.76L26.76 5.76M26.76 5.76L26.76 0M43.38 34.2L43.38 25.86M43.38 25.86C43.38 25.44 43.14 25.02 42.78 24.84M38.64 22.26C39.96 23.22 41.28 24.06 42.72 24.78M36.36 17.64C36.36 17.58 36.36 17.58 36.36 17.7C36.36 19.5 37.2 21.18 38.7 22.2M38.7 12.96C37.2 13.98 36.36 15.66 36.36 17.52C36.36 17.58 36.36 17.58 36.36 17.58M42.72 10.38C41.28 11.1 39.96 11.94 38.64 12.9M42.78 10.38C43.14 10.2 43.38 9.78 43.38 9.42L43.38 9.42M43.38 9.42L43.38 1.02M21.72 5.88L17.46 5.52M17.46 5.52L13.26 5.4M13.26 5.4L10.86 5.46M6.6 5.64L4.74 5.82M4.74 5.82L2.34 6.06M0 6.36L0 6.36M0 6.36L0 7.92M0 7.92L0.06 9.42M0.06 9.42L0.18 10.98M0.18 10.98L0.18 11.1M0.18 11.1L0.18 11.1M0.18 11.1L0.48 12.3M0.48 12.3L0.78 13.44M0.78 13.44L1.2 14.64M1.2 14.64L1.68 15.78M1.68 15.78L2.16 16.86M3.36 19.02L4.02 20.04M4.02 20.04L4.74 21.06M6.3 22.92L7.14 23.82M7.14 23.82L8.04 24.6M8.04 24.6L9 25.44M9 25.44L9.96 26.16M9.96 26.16L10.98 26.82M10.98 26.82L12.06 27.48M12.06 27.48L13.14 28.08M13.14 28.08L14.22 28.56M14.22 28.56L15.36 29.04M15.36 29.04L16.38 29.4M16.38 29.4L16.38 29.4M16.38 29.4L18.24 29.76M19.02 29.88L19.8 30.06M20.58 30.18L22.5 30.6M22.5 30.6L22.5 30.6M0 7.8L7.56 7.8M10.62 7.8L13.62 7.8M16.68 7.8L24.3 7.8M24.3 7.8L24.3 7.8", "dd": ""}, {"id": "bi_wc_small", "name": "仮設トイレ(小便器)", "w": 64.74, "h": 35.28, "L": 1.599, "W": 0.871, "d": "M50.88 25.14L50.88 10.2M57.66 1.08L57.72 33M64.74 2.28C64.68 1.62 64.14 1.14 63.48 1.14M56.58 1.08L63.48 1.08M56.58 1.08L55.2 0.06M55.26 26.88L55.26 0.06M55.26 0.06L57.36 0.06M60.36 1.08C59.58 0.42 58.56 0.06 57.54 0.06C57.42 0.06 57.36 0.06 57.3 0.06M53.16 0.06L55.26 0.06M57.72 18.66L62.64 18.66M54.78 26.88L57.72 26.88M64.74 33L64.74 2.34M63.48 34.2C64.14 34.2 64.68 33.66 64.74 33M56.58 34.2L63.48 34.2M56.58 34.2L55.2 35.28M52.92 35.28L55.2 35.28M52.5 8.76L52.98 8.76M52.5 26.52L52.5 8.76M52.5 26.52L52.98 26.52M52.5 10.2L49.74 10.2M49.8 10.2C48.54 10.32 47.34 10.56 46.2 11.04M46.2 11.04C44.4 11.76 42.9 13.08 41.88 14.76M41.88 14.76C41.52 15.42 41.34 16.08 41.34 16.86M41.34 18.48L41.34 16.86M41.34 18.48L41.34 18.48C41.34 19.2 41.52 19.86 41.88 20.52M41.88 20.52C42.9 22.2 44.4 23.52 46.2 24.24M46.2 24.24C47.34 24.72 48.54 24.96 49.8 25.08M49.74 25.14L52.5 25.14M49.08 13.14C49.08 12.78 48.9 12.42 48.66 12.18M48.66 12.18C48.48 12 48.24 11.82 48 11.82M48.06 11.82L47.04 11.76M47.04 11.76L47.04 11.76M47.1 11.76C46.38 11.76 45.72 11.94 45.12 12.24M45.06 12.24C43.74 13.02 42.66 14.22 42.12 15.66M42.12 15.66C41.94 16.14 41.88 16.62 41.88 17.16M41.82 18.18L41.82 17.16M41.88 18.18L41.88 18.18C41.88 18.66 41.94 19.14 42.12 19.62M42.12 19.56C42.66 21 43.74 22.2 45.06 22.98M45.06 22.98C45.66 23.34 46.32 23.52 47.04 23.52L47.04 23.52M47.04 23.52L47.82 23.52M47.82 23.52C48.12 23.52 48.42 23.34 48.66 23.1M48.66 23.1C48.9 22.86 49.08 22.5 49.08 22.14M49.14 22.14L49.14 13.2M1.2 28.8L1.2 6.54M9.84 33.72L9.84 1.62M9.84 30.24L10.26 30.24M10.26 30.18C10.68 30.12 10.98 29.76 11.04 29.34M11.1 29.4L11.1 5.94M11.04 5.94C10.98 5.52 10.68 5.16 10.26 5.1M9.84 5.1L10.26 5.1M12.72 1.68L12.72 0.06M12.72 35.28L12.72 33.66M62.7 7.38C62.7 7.38 62.7 7.38 62.7 7.32C62.7 6.3 61.8 5.46 60.78 5.46C59.76 5.46 58.92 6.3 58.92 7.32C58.92 7.38 58.92 7.38 58.92 7.38M58.92 7.38C58.92 8.4 59.76 9.24 60.78 9.24C61.8 9.24 62.64 8.4 62.7 7.38M63.24 7.38C63.24 7.38 63.24 7.38 63.24 7.32C63.24 6 62.1 4.92 60.78 4.92C59.46 4.92 58.38 6 58.38 7.32C58.38 7.38 58.38 7.38 58.38 7.38M58.38 7.38C58.38 8.7 59.46 9.78 60.78 9.78C62.1 9.78 63.18 8.7 63.24 7.38M57.72 16.38L62.52 16.38M63.72 17.64C63.72 16.92 63.18 16.44 62.52 16.44M63.72 27.78L63.72 17.64M61.68 29.88C62.76 29.82 63.72 28.86 63.72 27.78L63.72 27.78M57.72 29.88L61.68 29.88M55.62 34.98L55.62 33.06M54.78 33.06L57.66 33.06M51.66 1.68L51.66 0.06M51.66 35.28L51.66 33.66M52.8 35.28C53.88 35.28 54.84 34.32 54.84 33.24L54.84 33.24M54.78 33.24L54.78 2.04M54.84 2.04C54.84 0.9 53.88 0 52.8 0M2.04 0.06L52.8 0.06M2.04 0L2.04 0C0.9 0 0 0.9 0 2.04M0 5.28L0 2.04M0 5.28L0 5.28C0 5.94 0.48 6.48 1.2 6.48L1.2 6.48M1.2 6.54L9.84 6.54M7.56 28.8L7.56 6.54M1.2 28.8L9.84 28.8M1.2 28.8L1.2 28.8C0.48 28.8 0 29.28 0 30M0 33.24L0 30M0 33.24L0 33.24C0 34.32 0.9 35.28 2.04 35.28L2.04 35.28M2.04 35.28L52.8 35.28M52.98 33.66L52.98 1.68M11.64 33.66L52.98 33.66M11.64 33.66L11.64 1.68M11.64 1.68L52.98 1.68M9.78 33.66C10.08 34.5 10.8 35.1 11.64 35.22M11.64 0C10.8 0.12 10.08 0.72 9.78 1.56M63.06 19.02C63.06 18.78 62.82 18.6 62.64 18.6M63.06 27.54L63.06 19.02M62.64 27.96C62.82 27.96 63.06 27.72 63.06 27.54L63.06 27.54M57.72 27.9L62.64 27.9", "dd": ""}, {"id": "bi_wash1", "name": "手洗い場 単体", "w": 24.3, "h": 21.24, "L": 0.592, "W": 0.518, "d": "M0 21.24L24.3 21.24M24.3 21.24L24.3 0M0 0L24.3 0M0 21.24L0 0M0 1.02L24.3 1.02M4.26 3.06L4.26 3.06C2.46 3.06 1.02 4.5 1.02 6.3M1.02 16.02L1.02 6.3M1.02 16.02L1.02 16.02C1.02 17.76 2.46 19.26 4.26 19.26L4.26 19.26M4.26 19.26L20.04 19.26M20.04 19.26C21.78 19.26 23.28 17.76 23.28 16.02L23.28 16.02M23.28 16.02L23.28 6.3M4.26 3.06L20.04 3.06M23.28 6.3C23.28 4.5 21.78 3.06 20.04 3.06M14.16 11.16C14.16 11.16 14.16 11.16 14.16 11.1C14.16 10.02 13.26 9.12 12.12 9.12C10.98 9.12 10.14 10.02 10.14 11.1C10.14 11.16 10.14 11.16 10.14 11.16M10.14 11.16C10.14 12.24 11.04 13.14 12.12 13.14C13.2 13.14 14.1 12.24 14.16 11.16M13.14 11.16C13.14 11.1 13.14 11.1 13.14 11.1C13.14 10.56 12.66 10.14 12.12 10.14C11.58 10.14 11.16 10.56 11.16 11.1C11.16 11.1 11.16 11.1 11.16 11.16M11.16 11.16C11.16 11.64 11.58 12.12 12.12 12.12C12.66 12.12 13.08 11.64 13.14 11.16", "dd": ""}, {"id": "bi_wash2", "name": "手洗い場 2連", "w": 48.6, "h": 21.24, "L": 1.185, "W": 0.518, "d": "M0 21.24L24.3 21.24M24.3 21.24L24.3 0M0 0L24.3 0M0 21.24L0 0M0 1.02L24.3 1.02M4.26 3.06L4.26 3.06C2.46 3.06 1.02 4.5 1.02 6.3M1.02 16.02L1.02 6.3M1.02 16.02L1.02 16.02C1.02 17.76 2.46 19.26 4.26 19.26L4.26 19.26M4.26 19.26L20.04 19.26M20.04 19.26C21.78 19.26 23.28 17.76 23.28 16.02L23.28 16.02M23.28 16.02L23.28 6.3M4.26 3.06L20.04 3.06M23.28 6.3C23.28 4.5 21.78 3.06 20.04 3.06M14.16 11.16C14.16 11.16 14.16 11.16 14.16 11.1C14.16 10.02 13.26 9.12 12.12 9.12C10.98 9.12 10.14 10.02 10.14 11.1C10.14 11.16 10.14 11.16 10.14 11.16M10.14 11.16C10.14 12.24 11.04 13.14 12.12 13.14C13.2 13.14 14.1 12.24 14.16 11.16M13.14 11.16C13.14 11.1 13.14 11.1 13.14 11.1C13.14 10.56 12.66 10.14 12.12 10.14C11.58 10.14 11.16 10.56 11.16 11.1C11.16 11.1 11.16 11.1 11.16 11.16M11.16 11.16C11.16 11.64 11.58 12.12 12.12 12.12C12.66 12.12 13.08 11.64 13.14 11.16M24.3 21.24L48.6 21.24M48.6 21.24L48.6 0M24.3 0L48.6 0M24.3 21.24L24.3 0M24.3 1.02L48.6 1.02M28.56 3.06L28.56 3.06C26.76 3.06 25.32 4.5 25.32 6.3M25.32 16.02L25.32 6.3M25.32 16.02L25.32 16.02C25.32 17.76 26.76 19.26 28.56 19.26L28.56 19.26M28.56 19.26L44.34 19.26M44.34 19.26C46.08 19.26 47.58 17.76 47.58 16.02L47.58 16.02M47.58 16.02L47.58 6.3M28.56 3.06L44.34 3.06M47.58 6.3C47.58 4.5 46.08 3.06 44.34 3.06M38.46 11.16C38.46 11.16 38.46 11.16 38.46 11.1C38.46 10.02 37.56 9.12 36.42 9.12C35.28 9.12 34.44 10.02 34.44 11.1C34.44 11.16 34.44 11.16 34.44 11.16M34.44 11.16C34.44 12.24 35.34 13.14 36.42 13.14C37.5 13.14 38.4 12.24 38.46 11.16M37.44 11.16C37.44 11.1 37.44 11.1 37.44 11.1C37.44 10.56 36.96 10.14 36.42 10.14C35.88 10.14 35.46 10.56 35.46 11.1C35.46 11.1 35.46 11.1 35.46 11.16M35.46 11.16C35.46 11.64 35.88 12.12 36.42 12.12C36.96 12.12 37.38 11.64 37.44 11.16", "dd": ""}];
+ const KEY='kasetsu.figs',COL='#8ecae6',OKD=/^[MLCZ0-9 .\-]*$/;
+ const esc=s=>String(s).replace(/[<>&"']/g,'');
+ let user=[];try{user=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+ const valid=f=>f&&/^[\w-]+$/.test(f.id)&&OKD.test(f.d||'')&&OKD.test(f.dd||'')&&f.w>0&&f.h>0&&f.L>0&&f.W>0;
+ function reg(f){
+  if(!valid(f)||SYM[f.id])return;
+  SYM[f.id]={w:f.w,h:f.h,L:f.L,W:f.W};
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.id='s_'+f.id;
+  const sw=+Math.max(16*f.w/(f.L*1000),Math.max(f.w,f.h)/200).toFixed(3),bg=f.bg||[0,0,f.w,f.h];
+  g.innerHTML=`<rect x="${+bg[0]}" y="${+bg[1]}" width="${+bg[2]}" height="${+bg[3]}" fill="#fff"/><path d="${f.d}" fill="none" stroke="#111" stroke-width="${sw}" stroke-linecap="round"/>`+(f.dd?`<path d="${f.dd}" fill="none" stroke="#111" stroke-width="${sw}" stroke-dasharray="${sw*4} ${sw*2}"/>`:'');
+  document.querySelector('#defs defs').appendChild(g)}
+ const tIndex=id=>T.findIndex(t=>t[1]==id);
+ function palette(){
+  const pal=$('#pal');pal.querySelectorAll('.figx').forEach(e=>e.remove());
+  const own=[...pal.querySelectorAll('button[data-t]')].filter(b=>T[b.dataset.t][0]=='仮設施設'&&!b.classList.contains('figx'));
+  let after=own[own.length-1];const put=el=>{el.classList.add('figx');after.after(' ',el);after=el};
+  [...BUILTIN,...user].forEach(f=>{if(!valid(f))return;reg(f);let i=tIndex(f.id);
+   if(i<0){T.push(['仮設施設',f.id,esc(f.name),f.L,f.W,COL]);i=T.length-1}
+   const b=document.createElement('button');b.dataset.t=i;b.innerHTML=`<span class="sw" style="background:${COL}"></span>${esc(f.name)}`;put(b)});
+  const a=document.createElement('button');a.type='button';a.textContent='＋ 図形を追加(PDF / JWW)';a.style.fontWeight='700';
+  a.onclick=e=>{e.stopPropagation();openReg()};put(a)}
+ // 配置した図形の定義は現場データにも持たせる(別の端末で開いても表示できる)
+ const draw0=draw;
+ draw=function(){S.items.forEach(it=>{if(it.k!='o')return;if(it.def&&!SYM[it.t])reg(it.def);
+   else if(!it.def&&/^u/.test(it.t)){const f=user.find(u=>u.id==it.t);if(f)it.def=f}});return draw0.apply(this,arguments)};
+
+ // ---- PDF / JWW から線データを取り出す ----
+ const n2=v=>Math.round(v*100)/100;
+ function element(cmds,dash){let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;
+  for(const c of cmds)for(let i=1;i<c.length;i+=2){x0=Math.min(x0,c[i]);x1=Math.max(x1,c[i]);y0=Math.min(y0,c[i+1]);y1=Math.max(y1,c[i+1])}
+  return{cmds,dash,b:[x0,y0,x1,y1]}}
+ const mul=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
+ async function fromPdf(ab,pageNo){
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+  const doc=await pdfjsLib.getDocument({data:ab}).promise,page=await doc.getPage(Math.min(doc.numPages,Math.max(1,pageNo||1))),
+   vp=page.getViewport({scale:1}),list=await page.getOperatorList(),O=pdfjsLib.OPS,out=[];
+  let M=vp.transform.slice(),dash=false,stack=[],path=[];
+  const paint=[O.stroke,O.closeStroke,O.fill,O.eoFill,O.fillStroke,O.eoFillStroke,O.closeFillStroke,O.closeEOFillStroke];
+  list.fnArray.forEach((fn,k)=>{const a=list.argsArray[k];
+   if(fn===O.save)stack.push([M.slice(),dash]);
+   else if(fn===O.restore){const s=stack.pop();if(s){M=s[0];dash=s[1]}}
+   else if(fn===O.transform)M=mul(M,a);
+   else if(fn===O.paintFormXObjectBegin){stack.push([M.slice(),dash]);if(a[0])M=mul(M,a[0])}
+   else if(fn===O.paintFormXObjectEnd){const s=stack.pop();if(s){M=s[0];dash=s[1]}}
+   else if(fn===O.setDash)dash=!!(a[0]&&a[0].length);
+   else if(fn===O.constructPath){const ops=a[0],v=a[1];let i=0,cur=null,cx=0,cy=0;
+    const P=(x,y)=>[M[0]*x+M[2]*y+M[4],M[1]*x+M[3]*y+M[5]];
+    const start=(x,y)=>{cur=[['M',...P(x,y)]];path.push(cur);cx=x;cy=y};
+    for(const op of ops){
+     if(op===O.moveTo){start(v[i],v[i+1]);i+=2}
+     else if(op===O.lineTo){if(!cur)start(cx,cy);cx=v[i];cy=v[i+1];cur.push(['L',...P(cx,cy)]);i+=2}
+     else if(op===O.curveTo||op===O.curveTo2||op===O.curveTo3){if(!cur)start(cx,cy);let c;
+      if(op===O.curveTo){c=[v[i],v[i+1],v[i+2],v[i+3],v[i+4],v[i+5]];i+=6}
+      else if(op===O.curveTo2){c=[cx,cy,v[i],v[i+1],v[i+2],v[i+3]];i+=4}
+      else{c=[v[i],v[i+1],v[i+2],v[i+3],v[i+2],v[i+3]];i+=4}
+      cur.push(['C',...P(c[0],c[1]),...P(c[2],c[3]),...P(c[4],c[5])]);cx=c[4];cy=c[5]}
+     else if(op===O.rectangle){const[x,y,w,h]=v.slice(i,i+4);i+=4;path.push([['M',...P(x,y)],['L',...P(x+w,y)],['L',...P(x+w,y+h)],['L',...P(x,y+h)],['L',...P(x,y)]]);cur=null}
+     else if(op===O.closePath&&cur)cur.push(['L',cur[0][1],cur[0][2]])}}
+   else if(paint.includes(fn)){path.forEach(c=>{if(c.length>1)out.push(element(c,dash))});path=[]}
+   else if(fn===O.endPath)path=[]});
+  return{els:out,unit:PT,N:null,pages:doc.numPages}}
+ function fromJww(ab){const pg=JWW.toPage(JWW.parse(ab));
+  const els=pg.prims.filter(q=>q.t==='pl'&&q.p.length>1).map(q=>element(q.p.map((p,i)=>[i?'L':'M',p[0],p[1]]),!!(q.ch||(q.s>1&&q.s<8))));
+  return{els,unit:.42/Math.max(pg.pw,pg.ph),N:pg.N,pages:1}}
+ const dstr=(els,ox,oy)=>els.map(e=>e.cmds.map(c=>c[0]+c.slice(1).map((v,i)=>n2(v-(i%2?oy:ox))).join(' ')).join('')).join('');
+ function cut(src,r){const sel=src.els.filter(e=>e.b[0]>=r[0]&&e.b[1]>=r[1]&&e.b[2]<=r[2]&&e.b[3]<=r[3]);if(!sel.length)return null;
+  const x0=Math.min(...sel.map(e=>e.b[0])),y0=Math.min(...sel.map(e=>e.b[1])),x1=Math.max(...sel.map(e=>e.b[2])),y1=Math.max(...sel.map(e=>e.b[3]));
+  return{w:n2(x1-x0),h:n2(y1-y0),d:dstr(sel.filter(e=>!e.dash),x0,y0),dd:dstr(sel.filter(e=>e.dash),x0,y0),n:sel.length}}
+ window.figTools={fromPdf,fromJww,cut};
+
+ // ---- 登録画面 ----
+ function openReg(){
+  let src=null,fig=null,buf=null,isJ=false;
+  const box=document.createElement('div');box.id='figReg';
+  box.style.cssText='position:fixed;inset:0;z-index:100001;background:#0008;display:flex;align-items:center;justify-content:center';
+  box.innerHTML=`<div style="background:#fff;color:#111;border-radius:10px;width:min(1000px,96vw);height:min(720px,94vh);display:flex;flex-direction:column;padding:12px;gap:8px;font:13px sans-serif">
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:15px">仮設施設の図形を追加</b><input type="file" id="fgF" accept=".pdf,.jww"><span id="fgPg" hidden>頁<input type="number" id="fgP" value="1" min="1" style="width:52px"></span><button type="button" id="fgX" style="margin-left:auto">閉じる</button></div>
+  <div id="fgMsg">PDFまたはJWWを選び、登録したい図形を<b>1つだけドラッグで囲んで</b>ください(寸法線は囲みに入れないでください)。</div>
+  <div id="fgV" style="flex:1;min-height:0;border:1px solid #cbd5e1;touch-action:none;cursor:crosshair"></div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">名称<input id="fgN" style="width:180px">縮尺1/<input id="fgS" type="number" value="100" style="width:70px">実寸 幅<input id="fgL" type="number" style="width:80px">mm 奥行<input id="fgW" type="number" style="width:80px">mm<button type="button" id="fgOk" style="font-weight:700;background:#0a6cff;color:#fff;border:0;border-radius:6px;padding:6px 16px">登録</button></div>
+  <div id="fgList" style="max-height:80px;overflow:auto"></div></div>`;
+  document.body.appendChild(box);
+  ['keydown','paste','dragover','drop','wheel','pointerdown'].forEach(t=>box.addEventListener(t,e=>e.stopPropagation()));
+  const q=s=>box.querySelector(s),msg=t=>q('#fgMsg').textContent=t,V=q('#fgV');
+  const list=()=>{q('#fgList').innerHTML=user.length?'追加した図形: '+user.map((f,i)=>`<span style="margin-right:12px">${esc(f.name)} <button type="button" data-del="${i}">削除</button></span>`).join(''):''};
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(user));return true}catch(e){return false}};
+  q('#fgList').onclick=e=>{const i=e.target.dataset.del;if(i==null||!confirm('この図形を一覧から削除しますか?(配置済みの図形は残ります)'))return;const f=user.splice(+i,1)[0];save();
+   const k=tIndex(f.id);if(k>=0)T[k][0]='削除済';palette();list()};
+  const sizes=()=>{if(!fig||!src)return;const m=src.unit*(+q('#fgS').value||100)*1000;q('#fgL').value=Math.round(fig.w*m);q('#fgW').value=Math.round(fig.h*m)};
+  q('#fgS').oninput=sizes;
+  q('#fgL').oninput=()=>{if(fig)q('#fgW').value=Math.round(+q('#fgL').value*fig.h/fig.w)};
+  function show(){
+   fig=null;if(!src.els.length){V.innerHTML='';msg('線データが見つかりません。画像だけのPDF(スキャン)は登録できません。');return}
+   const xs=src.els.flatMap(e=>[e.b[0],e.b[2]]),ys=src.els.flatMap(e=>[e.b[1],e.b[3]]),x0=xs.reduce((a,b)=>Math.min(a,b)),x1=xs.reduce((a,b)=>Math.max(a,b)),y0=ys.reduce((a,b)=>Math.min(a,b)),y1=ys.reduce((a,b)=>Math.max(a,b)),m=Math.max(x1-x0,y1-y0)*.04||1;
+   V.innerHTML=`<svg width="100%" height="100%" viewBox="${x0-m} ${y0-m} ${x1-x0+2*m} ${y1-y0+2*m}"><path d="${dstr(src.els,0,0)}" fill="none" stroke="#111" stroke-width="1" vector-effect="non-scaling-stroke"/><rect fill="#0a6cff22" stroke="#0a6cff" vector-effect="non-scaling-stroke" width="0" height="0"/></svg>`;
+   msg('登録したい図形を1つだけドラッグで囲んでください(寸法線は囲みに入れないでください)。')}
+  async function load(){try{msg('読み込み中…');src=isJ?fromJww(buf.slice(0)):await fromPdf(buf.slice(0),+q('#fgP').value);if(src.N)q('#fgS').value=src.N;q('#fgPg').hidden=!(src.pages>1);show()}catch(e){src=null;V.innerHTML='';msg('読み込めませんでした: '+e.message)}}
+  q('#fgF').onchange=async e=>{const f=e.target.files[0];if(!f)return;isJ=/\.jww$/i.test(f.name);buf=await f.arrayBuffer();q('#fgP').value=1;load()};
+  q('#fgP').onchange=load;
+  let a=null;const pos=e=>{const s=V.querySelector('svg'),p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(s.getScreenCTM().inverse())};
+  const rect=(p,r)=>{const x=Math.min(a.x,p.x),y=Math.min(a.y,p.y),w=Math.abs(p.x-a.x),h=Math.abs(p.y-a.y);r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width',w);r.setAttribute('height',h);return[x,y,x+w,y+h]};
+  V.onpointerdown=e=>{if(!V.querySelector('svg'))return;a=pos(e);V.setPointerCapture(e.pointerId)};
+  V.onpointermove=e=>{if(a)rect(pos(e),V.querySelector('rect'))};
+  V.onpointerup=e=>{if(!a)return;const r=rect(pos(e),V.querySelector('rect'));a=null;fig=cut(src,r);if(fig&&!(fig.w>0&&fig.h>0))fig=null;
+   if(!fig){msg('囲みの中に図形がありません。線が全部入るように囲んでください。');return}msg(`${fig.n}本の線を選択しました。名称と実寸を確認して「登録」を押してください。`);sizes()};
+  q('#fgOk').onclick=()=>{const name=esc(q('#fgN').value.trim()),L=+q('#fgL').value/1000,W=+q('#fgW').value/1000;
+   if(!fig)return msg('先に図形を囲んでください。');if(!name)return msg('名称を入力してください。');if(!(L>0&&W>0))return msg('実寸を入力してください。');
+   user.push({id:'u'+Date.now().toString(36),name,w:fig.w,h:fig.h,L,W,d:fig.d,dd:fig.dd});const ok=save();palette();list();
+   msg(ok?`「${name}」を仮設施設に登録しました。続けて別の図形も登録できます。`:`「${name}」を追加しましたが、ブラウザに保存できませんでした。`);q('#fgN').value=''};
+  q('#fgX').onclick=()=>box.remove();list()}
+ palette();
 })();
 </script>
 </body>
