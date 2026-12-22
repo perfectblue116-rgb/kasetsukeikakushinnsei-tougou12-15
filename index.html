@@ -6016,7 +6016,15 @@ window.scafBridge={
  init(d){
   const st0=d.state?JSON.parse(d.state):null,c=document.createElement('canvas');c.width=d.canvas.width;c.height=d.canvas.height;c.getContext('2d').drawImage(d.canvas,0,0);
   const bg={url:c.toDataURL('image/jpeg',.92),name:'配置図',x:0,y:0,wm:d.wm,hm:d.hm,page:1};
-  this.bg=bg;S.bg.P={...bg};S.bc.P=c;tab('P');
+  this.bg=bg;S.bg.P={...bg};S.bc.P=c;
+  delete S.docs.P;S.det=S.dp=null;
+  if(d.render){const vp=({scale,offsetX=0,offsetY=0})=>({scale,offsetX,offsetY,width:d.pw*scale,height:d.ph*scale});
+   const page={getViewport:vp,render({canvasContext:x,viewport:v}){let off=false;
+    const b=S.bg.P,bc=S.bc.P,zr=bc&&b?(d.pw*v.scale)/bc.width:1;
+    const promise=d.render(x.canvas.width,x.canvas.height,v.scale,-v.offsetX,-v.offsetY,lwMul(zr)).then(src=>{if(off)throw new Error('cancel');x.drawImage(src,0,0);x.beginPath();x.stroke()/*線の太さは描画側で調整済み(画像処理の太さ調整をしない)*/});
+    return{promise,cancel(){off=true}}}};
+   S.docs.P={doc:{numPages:1,getPage:async()=>page},name:bg.name,bytes:null}}
+  tab('P');
   if(st0){const k=d.k,mv=p=>({...p,x:p.x*k+d.dx,y:p.y*k+d.dy});
    st0.pts=(st0.pts||[]).map(mv);st0.ng=(st0.ng||[]).map(r=>r&&r.x0!=null?{...r,x0:r.x0*k+d.dx,x1:r.x1*k+d.dx,y0:r.y0*k+d.dy,y1:r.y1*k+d.dy}:r);
    st0.bg={P:null,E:null};restore(JSON.stringify(st0))}
@@ -6056,6 +6064,14 @@ window.scafBridge={
  function close(){if(box){box.remove();box=null}cur=null;opening=false}
  async function drawingCanvas(){let c=null;try{c=await bgCanvas(3200)}catch(e){}if(c)return c;
   const src=document.getElementById('cv'),d=document.createElement('canvas');d.width=src.width||Math.round(S.W*2);d.height=src.height||Math.round(S.H*2);const g=d.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,d.width,d.height);if(src.width)g.drawImage(src,0,0);return d}
+ // 足場の詳細画面が拡大したときに、表示範囲だけを元の図面(PDF/JWW)から描き直して渡す
+ function regionRenderer(){
+  const jw=S.jww,pg=S.pdf&&S.curPage;if(!jw&&!pg)return null;
+  return async(cw,ch,scale,ox,oy,lw)=>{const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d'),st=g.stroke;
+   g.stroke=function(...a){const w=this.lineWidth;this.lineWidth=w*lw;st.apply(this,a);this.lineWidth=w};
+   if(jw)JWW.paint(g,jw,scale,ox,oy,cw,ch);
+   else{g.fillStyle='#fff';g.fillRect(0,0,cw,ch);await pg.render({canvasContext:g,viewport:pg.getViewport({scale,offsetX:-ox,offsetY:-oy})}).promise}
+   return c}}
  window.openScafFull=async function(item){
   if(opening||box)return;opening=true;
   if(!item){const a=S.items.filter(i=>i.k=='s');item=a.find(i=>i.id==S.sel)||a[a.length-1]||null}
@@ -6069,7 +6085,7 @@ window.scafBridge={
   ['keydown','keyup','paste','dragover','drop','wheel','pointerdown'].forEach(t=>box.addEventListener(t,e=>e.stopPropagation()));
   f.onload=()=>{const w=f.contentWindow;if(!w.scafBridge)return;
    const m=S.mpp,ad=item&&item.ad,abs=item?item.pts.map(p=>({x:(p.x+item.x)*m,y:(p.y+item.y)*m})):null;
-   w.scafBridge.init({canvas,wm:S.W*m,hm:S.H*m,pts:abs,state:ad?ad.state:null,
+   w.scafBridge.init({canvas,render:regionRenderer(),pw:S.W,ph:S.H,wm:S.W*m,hm:S.H*m,pts:abs,state:ad?ad.state:null,
     k:ad?m/ad.mpp:1,dx:ad?item.x*m:0,dy:ad?item.y*m:0,
     set:{gap:item?item.gap:+$('#sgap').value,wid:nearest(item?item.wid:+$('#swid').value),lift:item?item.lift:+$('#slift').value,H:item?item.h:+$('#sh').value}});
    box.querySelector('#sfOk').disabled=false};
