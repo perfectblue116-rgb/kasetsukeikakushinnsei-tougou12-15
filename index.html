@@ -5285,7 +5285,7 @@ for(let x=Math.ceil(gx0/gs)*gs;x<gx1;x+=gs)svg.append(E('line',{x1:x,y1:gy0,x2:x
 for(let y=Math.ceil(gy0/gs)*gs;y<gy1;y+=gs)svg.append(E('line',{x1:gx0,y1:y,x2:gx1,y2:y,stroke:'#8884','stroke-width':1,class:'gd',...VE}));
 const OR='#e8890c',BL='#0b5fff';
 if(P.length)svg.append(E(S.closed?'polygon':'polyline',{points:P.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:OR,'stroke-width':2.2,...VE}));
-P.forEach((p,i)=>svg.append(E('circle',{cx:p.x,cy:p.y,r:4*u,fill:i?OR:'#f60'})));
+P.forEach((p,i)=>svg.append(E('circle',{class:'kp',cx:p.x,cy:p.y,r:4*u/3,fill:i?OR:'#f60'})));
 if(S.closed&&P.length>=3){const l=planLay(),n=P.length,ft0=(num('pt')||2.5)*Math.max(vp.width/400,vp.height/277),ft=S.pdfMode?ft0:Math.max(ft0,10.5*u*(num('pt')||2.5)/2.5),pr=Math.max(ft*.2,1.8*u),B=[];
 svg.append(E('polygon',{points:l.O.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:BL,'stroke-width':1.6,...VE}));
 svg.append(E('polygon',{points:l.I.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:BL,'stroke-width':1.3,...VE}));
@@ -5301,7 +5301,7 @@ if($('#tie').checked){const xs=e.pos,a=P[i],Lw=Math.hypot(P[(i+1)%P.length].x-a.
 const mo=O(e.Lp/2),dx=mo.x-nx*ft*3.4,dy=mo.y-ny*ft*3.4;
 svg.append(E('text',{x:dx,y:dy,'font-size':ft,'text-anchor':'middle','dominant-baseline':'central',fill:'#2563eb',transform:`rotate(${ang} ${dx} ${dy})`},edgeSum(e)));
 const mid={x:(P[i].x+P[(i+1)%n].x)/2+nx*ft*1.6,y:(P[i].y+P[(i+1)%n].y)/2+ny*ft*1.6};svg.append(E('text',{x:mid.x,y:mid.y,'font-size':ft*1.2,'text-anchor':'middle','dominant-baseline':'central',fill:'#0a6cff',stroke:'var(--pn)','stroke-width':ft*.25,'paint-order':'stroke'},`辺${i+1} 離れ${Math.round(gp(i)*1000)}`))});
-dots.forEach(o=>svg.append(E('circle',{cx:o.x,cy:o.y,r:Math.max(.0243,1.2*u),fill:BL})));
+dots.forEach(o=>svg.append(E('circle',{class:'kp',cx:o.x,cy:o.y,r:Math.max(.0243,1.2*u)/2,fill:BL})));
 TP.forEach(p=>{const g=p.g;svg.append(E('line',{x1:p.x,y1:p.y,x2:p.x+p.nx*g,y2:p.y+p.ny*g,stroke:'#e11d48','stroke-width':1.8,...VE}));tieMark(svg,p.x,p.y,Math.max(.18,4*u))});l.tn=TP.length;S.plan=l;stageG(l,ft);bkPlan(l,ft);gapMark(l)}
 else S.plan=null;qty();}
 /* ---------- 立面 ---------- */
@@ -6095,7 +6095,7 @@ window.scafBridge={
   const canvas=await drawingCanvas();
   box=document.createElement('div');box.id='scafFullBox';
   box.style.cssText='position:fixed;inset:0;z-index:100000;background:#fff;display:flex;flex-direction:column';
-  box.innerHTML='<div style="display:flex;gap:8px;align-items:center;padding:6px 10px;background:#1e293b;color:#fff;font:13px sans-serif"><b>足場平面 詳細設定</b><span style="border:1px solid #fff8;border-radius:4px;padding:0 6px">版 12/22-4</span><span style="opacity:.8">図面と縮尺は配置図から引き継いでいます</span><button type="button" id="sfOk" style="margin-left:auto;background:#0a6cff;color:#fff;border:0;border-radius:6px;padding:6px 14px;font-weight:700" disabled>配置図へ反映</button><button type="button" id="sfNo" style="border:0;border-radius:6px;padding:6px 14px">閉じる</button></div>';
+  box.innerHTML='<div style="display:flex;gap:8px;align-items:center;padding:6px 10px;background:#1e293b;color:#fff;font:13px sans-serif"><b>足場平面 詳細設定</b><span style="border:1px solid #fff8;border-radius:4px;padding:0 6px">版 12/22-5</span><span style="opacity:.8">図面と縮尺は配置図から引き継いでいます</span><button type="button" id="sfOk" style="margin-left:auto;background:#0a6cff;color:#fff;border:0;border-radius:6px;padding:6px 14px;font-weight:700" disabled>配置図へ反映</button><button type="button" id="sfNo" style="border:0;border-radius:6px;padding:6px 14px">閉じる</button></div>';
   const f=document.createElement('iframe');f.style.cssText='flex:1;border:0;width:100%';box.appendChild(f);document.body.appendChild(box);
   box.querySelector('#sfNo').onclick=()=>{if(confirm('反映していない変更は破棄されます。閉じますか?'))close()};
   ['keydown','keyup','paste','dragover','drop','wheel','pointerdown'].forEach(t=>box.addEventListener(t,e=>e.stopPropagation()));
@@ -6292,6 +6292,32 @@ window.scafBridge={
   d.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{const v=+b.dataset.sp;if(v==360)delete it.sec;else it.sec={s:-v/2,e:v/2};re()});
   const ang=()=>{const a=q('#secS').value,b=q('#secE').value;if(a===''||b==='')return;it.sec={s:+a,e:+b};re()};q('#secS').onchange=ang;q('#secE').onchange=ang;
   q('#secB').onchange=e=>{it.ba=(+e.target.value||0)%360;re()}};
+})();
+</script>
+<script id="scafText">
+// ===== 配置図の足場: 文字の表示/サイズ、点の大きさ =====
+(function(){
+ const KIND={'#c2410c':'span','#1d4ed8':'span','#2563eb':'total','#0a6cff':'side'};
+ function tune(m,it){const t=it.tx||{},k=(t.size||100)/100;
+  // 以前に反映した足場の点も小さくする(角のオレンジ=1/3、青=半分)
+  m=m.replace(/<circle\b[^>]*>/g,tag=>{if(/\sclass="kp"/.test(tag))return tag;const f=((tag.match(/\sfill="([^"]*)"/)||[])[1]||'').toLowerCase(),q=f=='#e8890c'||f=='#f60'?1/3:f=='#0b5fff'||f=='#1d4ed8'?.5:1;
+   return q==1?tag:tag.replace(/\sr="([^"]+)"/,(a,r)=>' r="'+(parseFloat(r)*q)+'"')});
+  return m.replace(/<text\b([^>]*)>[\s\S]*?<\/text>/g,(all,at)=>{const c=KIND[((at.match(/\sfill="([^"]*)"/)||[])[1]||'').toLowerCase()]||'other';
+   if(t.hide||t['no_'+c])return'';if(k==1)return all;
+   return all.replace(/^<text\b[^>]*>/,tag=>tag.replace(/\s(font-size|stroke-width)="([^"]+)"/g,(a,n,v)=>' '+n+'="'+(parseFloat(v)*k)+'"'))})}
+ const s0=scafSvg;scafSvg=function(it){return tune(s0(it),it)};
+ const p0=props;props=function(){p0.apply(this,arguments);const it=S.items.find(i=>i.id==S.sel),P=document.getElementById('props');if(!it||it.k!='s'||!P)return;
+  const t=it.tx||{},d=document.createElement('div'),dis=t.hide?'disabled':'';
+  const ck=(k,l)=>`<label style="margin-right:8px;white-space:nowrap"><input type="checkbox" data-no="${k}" style="width:auto" ${t['no_'+k]?'':'checked'} ${dis}> ${l}</label>`;
+  d.innerHTML=`<div class="row"><label><input type="checkbox" id="stShow" style="width:auto" ${t.hide?'':'checked'}> <b>足場の文字を表示</b></label></div>
+  <div class="row">${ck('span','スパン寸法')}${ck('total','合計寸法')}${ck('side','辺・離れ')}${ck('other','その他')}</div>
+  <div class="row">文字サイズ<input type="range" id="stR" min="30" max="300" step="10" value="${t.size||100}" style="width:80px" ${dis}><input type="number" id="stN" min="30" max="300" step="10" value="${t.size||100}" style="width:52px" ${dis}>%</div>`;
+  P.prepend(d);const q=x=>d.querySelector(x),set=(k,v)=>{it.tx=Object.assign({},it.tx,{[k]:v});draw()};
+  q('#stShow').onchange=e=>{set('hide',!e.target.checked);props()};
+  d.querySelectorAll('[data-no]').forEach(c=>c.onchange=()=>set('no_'+c.dataset.no,!c.checked));
+  const size=v=>{v=Math.min(300,Math.max(30,+v||100));q('#stR').value=v;q('#stN').value=v;set('size',v)};
+  q('#stR').oninput=e=>size(e.target.value);q('#stN').onchange=e=>size(e.target.value)};
+ draw();
 })();
 </script>
 </body>
