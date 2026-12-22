@@ -33,7 +33,7 @@ button{cursor:pointer}button:hover{background:var(--ac2)}button.on{background:va
 #stage{position:relative;margin:16px;background:#fff;box-shadow:0 2px 10px #0006}
 #cv,#sv{position:absolute;left:0;top:0;width:100%;height:100%}
 #cv2{position:absolute;pointer-events:none;display:none}
-#sv{touch-action:none}#sv.cross{cursor:crosshair}.it{cursor:move}#sv.cross.aim,#sv.cross.aim .it{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2725%27%20height%3D%2725%27%3E%3Cpath%20d%3D%27M0%2012.5H8M17%2012.5H25M12.5%200V8M12.5%2017V25%27%20stroke%3D%27white%27%20stroke-width%3D%273%27/%3E%3Cpath%20d%3D%27M0%2012.5H8M17%2012.5H25M12.5%200V8M12.5%2017V25%27%20stroke%3D%27black%27%20stroke-width%3D%271%27/%3E%3C/svg%3E") 12 12,crosshair}
+#sv{touch-action:none}#sv.cross{cursor:crosshair}.it{cursor:move}#sv.cross.aim,#sv.cross.aim .it{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2732%27%20height%3D%2732%27%3E%3Cpath%20d%3D%27M1%2016H11M21%2016H31M16%201V11M16%2021V31%27%20stroke%3D%27white%27%20stroke-width%3D%275%27/%3E%3Cpath%20d%3D%27M1%2016H11M21%2016H31M16%201V11M16%2021V31%27%20stroke%3D%27black%27%20stroke-width%3D%272%27/%3E%3C/svg%3E") 16 16,crosshair}
 .small{color:var(--mu);font-size:11px}
 #pbox{display:none;position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top,0px));width:250px;max-height:70vh;overflow:auto;z-index:5;background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:8px;box-shadow:0 4px 14px #0004}
 #modal{display:none;position:fixed;inset:0;background:#000b;z-index:9;overflow:auto;padding:20px;text-align:center;color:#fff}
@@ -510,8 +510,10 @@ case'b2':return R(0,0,1,1,c,1)+Ln(0,.5,.8,.5,'#0006',.8)+R(.8,0,.2,1,'#0003',0,'
 case'tl':return R(0,0,1,1,c,1)+Ln(.1,.1,.9,.9,'#0004')+Ln(.9,.1,.1,.9,'#0004')+R(.4,.9,.2,.1,'#7a4b1f',0,'none');
 case'ct':{let r='';for(let k=1;k<9;k++)r+=Ln(k/9,.08,k/9,.92);return R(0,0,1,1,c,1)+R(.04,.08,.92,.84,'#0003',0,'none')+r}
 }return R(0,0,1,1,c)}
-// 照準マーク: 中心(半径5px)は何も描かないので、図面の線の交点がそのまま見える。大きさは拡大率に関係なく画面上で一定
-function aimMark(p,c){const z=S.zoom||1,a=5/z,b=13/z,x=p.x,y=p.y;return `<path pointer-events="none" fill="none" stroke="${c}" stroke-width="${1.4/z}" d="M${x-b} ${y}H${x-a}M${x+a} ${y}H${x+b}M${x} ${y-b}V${y-a}M${x} ${y+a}V${y+b}"/>`}
+// 照準マーク: 中心(半径5px)は何も描かないので図面の交点が見える。白フチ付きで、大きさは拡大率に関係なく画面上で一定
+function aimMark(p,c,label){const z=S.zoom||1,a=5/z,b=22/z,x=p.x,y=p.y,d=`M${x-b} ${y}H${x-a}M${x+a} ${y}H${x+b}M${x} ${y-b}V${y-a}M${x} ${y+a}V${y+b}`;
+ const g=(col,w)=>`<g fill="none" stroke="${col}" stroke-width="${w/z}"><path d="${d}"/><circle cx="${x}" cy="${y}" r="${11/z}"/></g>`;
+ return `<g pointer-events="none">${g('#fff',5)}${g(c,2.2)}${label?`<text x="${x+13/z}" y="${y-13/z}" font-size="${14/z}" font-weight="700" fill="${c}" stroke="#fff" stroke-width="${4/z}" paint-order="stroke">${label}</text>`:''}</g>`}
 // ---- 描画
 function draw(sel=true){let h='',hc='',hb='',hf='',ht='',htr='',hn='',hfe='',hw='',hwa='';const m=S.mpp;
 for(const it of S.items){const on=sel&&it.id==S.sel;
@@ -521,10 +523,10 @@ if(it.k=='s'){h+=`<g class="it" data-id="${it.id}" transform="translate(${it.x} 
 if(it.k=='f'){hfe+=fenceSvg(it,on);if(on)ht+=fenceHdl(it);continue}if(it.k=='g'){hw+=window.gSvg(it,on);if(on)ht+=window.gHdl(it);continue}if(it.k=='w'){if(it.m&&it.m!='none')hwa+=window.wSvg(it,on);else hw+=window.wSvg(it,on);if(on)ht+=window.wHdl(it);continue}if(it.t=='cone'){hc+=coneSvg(it,on);continue}if(it.tr&&it.tr.pts.length){htr+=trkSvg(it);if(on)ht+=trkHdl(it)}const w=it.l/m,hh=it.w/m;let o='';
 if(it.o){const ow=it.o[0]/m,oh=it.o[1]/m;o=`<rect x="${-ow/2}" y="${-oh/2}" width="${ow}" height="${oh}" fill="none" stroke="${it.c}" stroke-dasharray="4 2" stroke-width="1"/>`}
 if(on)ht+=objHdl(it,w,hh);h+=`<g class="it" data-id="${it.id}" transform="translate(${it.x} ${it.y}) rotate(${it.a})">${SYM[it.t]?`<rect x="${-w/2}" y="${-hh/2}" width="${w}" height="${hh}" fill="transparent"/>`:''}${o}${SYM[it.t]?symSvg(it,w,hh,on):'<g transform="scale(-1 1)">'+((it.lc||(it.lw&&it.lw!=1))?lineOv(shape(it,w,hh,on),it.lc,it.lw,on):shape(it,w,hh,on))+'</g>'}${objLab(it,on,hh)}${radSvg(it,on)}${on?rotH(it,hh):''}</g>`}
-h=hb+hwa+htr+h+hf+hfe+coneLines()+hc+conePrev(sel)+fencePrev(sel)+hw+hn+(window.wPrev?window.wPrev(sel):'');if((S.mode=='scaf'||S.mode=='cal'||S.mode=='meas')&&S.snapP)h+=aimMark(S.snapP,'#16a34a');if(S.mode=='scaf'&&S.pts.length)h+=`<polyline points="${S.pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="#f59e0b" stroke-width="1.5"/>`+S.pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="2.5" fill="#f59e0b"/>`).join('')+(S.pts.length>=3?`<circle cx="${S.pts[0].x}" cy="${S.pts[0].y}" r="9" fill="none" stroke="#f59e0b" stroke-dasharray="2 2"/>`:'');
+h=hb+hwa+htr+h+hf+hfe+coneLines()+hc+conePrev(sel)+fencePrev(sel)+hw+hn+(window.wPrev?window.wPrev(sel):'');if((S.mode=='scaf'||S.mode=='cal'||S.mode=='meas')&&S.snapP)h+=aimMark(S.snapP,'#d6007a','交点');if(S.mode=='scaf'&&S.pts.length)h+=`<polyline points="${S.pts.map(p=>p.x+','+p.y).join(' ')}" fill="none" stroke="#f59e0b" stroke-width="1.5"/>`+S.pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="2.5" fill="#f59e0b"/>`).join('')+(S.pts.length>=3?`<circle cx="${S.pts[0].x}" cy="${S.pts[0].y}" r="9" fill="none" stroke="#f59e0b" stroke-dasharray="2 2"/>`:'');
 if(S.mode=='cal'){const z=S.zoom||1;S.calB=S.cal.length==2?S.cal[1]:(S.cal.length==1&&S.calHv?S.calHv:null);
 if(S.calB){const A=S.cal[0],B=S.calB,d=Math.hypot(B.x-A.x,B.y-A.y),g=5/z;if(d>g*2){const ux=(B.x-A.x)/d*g,uy=(B.y-A.y)/d*g;h+=`<line x1="${A.x+ux}" y1="${A.y+uy}" x2="${B.x-ux}" y2="${B.y-uy}" stroke="#e11d48" stroke-width="${1/z}" stroke-dasharray="${5/z} ${3/z}" pointer-events="none"/>`}}
-h+=S.cal.map(p=>aimMark(p,'#e11d48')).join('')}
+h+=S.cal.map((p,i)=>aimMark(p,'#e00000','点'+(i+1))).join('')}
 h+=ht+measSvg();sv.innerHTML=h;sumup()}
 function mode(){sv.classList.toggle('cross',S.mode!='sel');sv.classList.toggle('aim',S.mode=='cal'||S.mode=='meas');$('#scafBtn').classList.toggle('on',S.mode=='scaf');$('#calBtn').classList.toggle('on',S.mode=='cal');$('#measBtn').classList.toggle('on',S.mode=='meas');coneMode();fenceMode();window.wMode&&window.wMode();draw()}
 const pt=e=>{const r=sv.getBoundingClientRect(),p={x:(e.clientX-r.left)/r.width*S.W,y:(e.clientY-r.top)/r.height*S.H};if(S.mode=='scaf'&&window.scafPoint)return window.scafPoint(p,e);return((S.mode=='scaf'||S.mode=='cal'||S.mode=='meas')&&!e.altKey&&typeof scafSnap=='function')?scafSnap(p):p};
@@ -5626,7 +5628,9 @@ function lineAdj(c,zr){const m=lwMul(zr);if(Math.abs(m-1)<.04)return;const s=Mat
 /* 拡大時にPDFを高解像度で再描画(ボケ防止) */
 S.docs={};let dtm=0;/* マウスを動かし続けても描き直しが先送りされないようにする */
 const schedDet=()=>{if(!dtm)dtm=setTimeout(()=>{dtm=0;detail()},250)};
-async function detail(){let job=null;try{const t=S.tab,b=S.bg[t],o=S.docs[t];if(!b||!o||b.name!==o.name)return;vecOf(t);const v=svg.viewBox.baseVal,r=svg.getBoundingClientRect();if(!r.width||!v.width)return;
+async function detail(){let job=null;try{const t=S.tab,b=S.bg[t],o=S.docs[t];if(!b||!o||b.name!==o.name)return;vecOf(t);const vv=svg.viewBox.baseVal,r=svg.getBoundingClientRect();if(!r.width||!vv.width)return;
+/* 画面に実際に見えている範囲(横長の画面では viewBox より広い) */
+const sc=Math.min(r.width/vv.width,r.height/vv.height),v={width:r.width/sc,height:r.height/sc};v.x=vv.x-(v.width-vv.width)/2;v.y=vv.y-(v.height-vv.height)/2;
 const want=Math.min(r.width/v.width,r.height/v.height)*(window.devicePixelRatio||1),key=[t,b.x,b.y,b.wm].join();
 const vx0=Math.max(v.x-v.width*.25,b.x),vy0=Math.max(v.y-v.height*.25,b.y),vx1=Math.min(v.x+v.width*1.25,b.x+b.wm),vy1=Math.min(v.y+v.height*1.25,b.y+b.hm);if(vx1<=vx0||vy1<=vy0)return;
 const e=1e-6,has=d=>d&&d.t===t&&d.key===key&&d.x<=Math.max(v.x,b.x)+e&&d.y<=Math.max(v.y,b.y)+e&&d.x+d.w>=Math.min(v.x+v.width,b.x+b.wm)-e&&d.y+d.h>=Math.min(v.y+v.height,b.y+b.hm)-e&&d.want>=want*.9;
@@ -6079,7 +6083,7 @@ window.scafBridge={
   const canvas=await drawingCanvas();
   box=document.createElement('div');box.id='scafFullBox';
   box.style.cssText='position:fixed;inset:0;z-index:100000;background:#fff;display:flex;flex-direction:column';
-  box.innerHTML='<div style="display:flex;gap:8px;align-items:center;padding:6px 10px;background:#1e293b;color:#fff;font:13px sans-serif"><b>足場平面 詳細設定</b><span style="opacity:.8">図面と縮尺は配置図から引き継いでいます</span><button type="button" id="sfOk" style="margin-left:auto;background:#0a6cff;color:#fff;border:0;border-radius:6px;padding:6px 14px;font-weight:700" disabled>配置図へ反映</button><button type="button" id="sfNo" style="border:0;border-radius:6px;padding:6px 14px">閉じる</button></div>';
+  box.innerHTML='<div style="display:flex;gap:8px;align-items:center;padding:6px 10px;background:#1e293b;color:#fff;font:13px sans-serif"><b>足場平面 詳細設定</b><span style="border:1px solid #fff8;border-radius:4px;padding:0 6px">版 12/22-3</span><span style="opacity:.8">図面と縮尺は配置図から引き継いでいます</span><button type="button" id="sfOk" style="margin-left:auto;background:#0a6cff;color:#fff;border:0;border-radius:6px;padding:6px 14px;font-weight:700" disabled>配置図へ反映</button><button type="button" id="sfNo" style="border:0;border-radius:6px;padding:6px 14px">閉じる</button></div>';
   const f=document.createElement('iframe');f.style.cssText='flex:1;border:0;width:100%';box.appendChild(f);document.body.appendChild(box);
   box.querySelector('#sfNo').onclick=()=>{if(confirm('反映していない変更は破棄されます。閉じますか?'))close()};
   ['keydown','keyup','paste','dragover','drop','wheel','pointerdown'].forEach(t=>box.addEventListener(t,e=>e.stopPropagation()));
